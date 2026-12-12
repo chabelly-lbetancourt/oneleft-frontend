@@ -312,6 +312,20 @@ describe('TrustedContact', () => {
     expect(element().querySelectorAll('.trusted-link')).toHaveLength(1);
   });
 
+  it('should keep the address just created when the same plan is refreshed', async () => {
+    await create();
+    await click('.trusted-contact__create');
+    expect(text('.trusted-created')).toContain(URL_OF_LINK);
+    const reads = api.mine.mock.calls.length;
+
+    // The detail of the plan sets a new object with the same id each time it is refreshed
+    fixture.componentRef.setInput('plan', { ...PLAN });
+    await render();
+
+    expect(text('.trusted-created')).toContain(URL_OF_LINK);
+    expect(api.mine).toHaveBeenCalledTimes(reads);
+  });
+
   it('should show the dates and the texts in English too', async () => {
     api.mine.mockReturnValue(of([link('l1')]));
     await create();

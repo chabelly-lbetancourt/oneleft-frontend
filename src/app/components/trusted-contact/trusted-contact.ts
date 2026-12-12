@@ -51,6 +51,8 @@ export class TrustedContact {
 
   /** A plan I go to, as its organizer or as a participant */
   readonly plan = input.required<Plan>();
+  /** Only the id: the plan is refreshed with a new object each time, and that must not reset this section */
+  private readonly planId = computed(() => this.plan().id);
 
   protected readonly state = signal<LinksState>('loading');
   private readonly items = signal<TrustedLink[]>([]);
@@ -93,7 +95,7 @@ export class TrustedContact {
         this.state.set(links ? 'ready' : 'hidden');
       });
     effect(() => {
-      const planId = this.plan().id;
+      const planId = this.planId();
       untracked(() => {
         this.state.set('loading');
         this.createdUrl.set(null);
