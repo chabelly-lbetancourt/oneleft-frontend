@@ -31,6 +31,7 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { CardSkeleton } from '@components/card-skeleton/card-skeleton';
 import { DemographicsCard } from '@components/demographics/demographics';
 import { LanguageSwitcher } from '@components/language-switcher/language-switcher';
+import { MyStatsCard } from '@components/my-stats/my-stats';
 import { PersonAvatar } from '@components/person-avatar/person-avatar';
 import { ReputationBadge } from '@components/reputation-badge/reputation-badge';
 import { ReputationApi } from '@core/api/reputation-api';
@@ -43,6 +44,7 @@ import { MyPhoto } from '@core/photos/my-photo';
 import { PageLayout } from '@layout/page-layout/page-layout';
 import { activityKey } from '@shared/model/activities';
 import { Catalog, Level, levelKey, MAX_BIO, MAX_HOBBIES, MyProfile } from '@shared/model/profile';
+import { endorsedBy, EndorsementCount } from '@shared/model/reputation';
 import { UserProfile } from '@shared/model/user';
 import { PhotoFileError } from '@shared/image/square-photo';
 
@@ -71,6 +73,7 @@ const zoneComplete = (group: AbstractControl): ValidationErrors | null => {
     InputText,
     LanguageSwitcher,
     Message,
+    MyStatsCard,
     Select,
     SelectButton,
     Tag,
@@ -88,12 +91,13 @@ export class Profile implements OnInit {
   protected readonly session = inject(Session);
   private readonly api = inject(UsersApi);
   /** My reputation next to its link (HU-009): without it, the link alone */
+  private readonly reputationApi = inject(ReputationApi);
   protected readonly reputation = toSignal(
-    inject(ReputationApi)
-      .mine()
-      .pipe(catchError(() => of(null))),
+    this.reputationApi.mine().pipe(catchError(() => of(null))),
     { initialValue: null },
   );
+  /** Who vouches for my levels (HU-061); empty when it cannot be known */
+  protected readonly endorsements = signal<EndorsementCount[]>([]);
   private readonly location = inject(ApproximateLocation);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly transloco = inject(TranslocoService);
@@ -179,6 +183,18 @@ export class Profile implements OnInit {
         this.loading.set(false);
       },
     });
+    const myId = this.session.userId();
+    if (myId) {
+      this.reputationApi
+        .endorsementsOf(myId)
+        .pipe(catchError(() => of(null)))
+        .subscribe((found) => this.endorsements.set(found?.endorsements ?? []));
+    }
+  }
+
+  /** How many people vouch for the level of a row as it is now: changing the level leaves its endorsements behind */
+  protected endorsedBy(hobby: HobbyForm): number {
+    return endorsedBy(this.endorsements(), hobby.getRawValue());
   }
 
   protected async choosePhoto(event: Event): Promise<void> {

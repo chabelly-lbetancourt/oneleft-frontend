@@ -10,7 +10,7 @@ import { SocialApi } from '@core/api/social-api';
 import { UsersApi } from '@core/api/users-api';
 import { PersonPhoto } from '@shared/model/photo';
 import { PublicProfile } from '@shared/model/profile';
-import { Reputation } from '@shared/model/reputation';
+import { PersonEndorsements, Reputation } from '@shared/model/reputation';
 import { Connection, ConnectionPage, SocialPerson } from '@shared/model/social';
 import { PersonPage } from './person-page';
 
@@ -47,6 +47,14 @@ describe('PersonPage', () => {
   };
   const reputationOf = vi.fn((): Observable<Reputation> =>
     of({ userId: 'ana', score: -15, level: 'NEW', nextLevelAt: 100 }),
+  );
+  const endorsementsOf = vi.fn((): Observable<PersonEndorsements> =>
+    of({
+      userId: 'ana',
+      endorsements: [{ activity: 'PADEL', level: 'INTERMEDIATE', count: 7 }],
+      mine: [],
+      endorsable: ['PADEL'],
+    }),
   );
   const photosApi = { photosOf: vi.fn((): Observable<PersonPhoto[]> => of([])) };
   const usersApi = {
@@ -109,6 +117,7 @@ describe('PersonPage', () => {
                 { kind: 'GOOD_VIBES', count: 0 },
                 { kind: 'GREAT_ORGANIZER', count: 1 },
               ]),
+            endorsementsOf,
           },
         },
       ],
@@ -181,6 +190,25 @@ describe('PersonPage', () => {
     expect(element().querySelector('.private-activity')?.textContent).toContain(
       'El perfil de Ana Pruebas es privado',
     );
+  });
+
+  it('should say who vouches for their level and let me endorse it (HU-061)', async () => {
+    await create();
+
+    expect(endorsementsOf).toHaveBeenCalledWith('ana');
+    expect(element().querySelector('.hobby-chip')?.textContent?.replace(/\s+/g, ' ')).toContain(
+      'Intermedio (avalado por 7)',
+    );
+    expect(element().querySelector('.endorse-button')).not.toBeNull();
+  });
+
+  it('should not let me endorse myself nor someone I blocked (HU-061)', async () => {
+    await create({ ...ANA, relation: 'SELF' });
+    expect(element().querySelector('.hobby-chip__endorsed')).not.toBeNull();
+    expect(element().querySelector('.endorse-button')).toBeNull();
+
+    await create({ ...ANA, relation: 'BLOCKED' });
+    expect(element().querySelector('.endorse-button')).toBeNull();
   });
 
   it('should show what can be known when their profile or statistics cannot be read', async () => {

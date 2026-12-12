@@ -1,0 +1,158 @@
+@use 'abstracts' as *;
+
+// My statistics (HU-043)
+:host {
+  display: block;
+  margin-top: space(6);
+}
+
+.my-stats {
+  @include stack(space(4));
+}
+
+.my-stats__error {
+  @include stack(space(2));
+  align-items: flex-start;
+}
+
+.my-stats__month {
+  @include text(lg);
+  @include weight(bold);
+  margin: 0;
+}
+
+.my-stats__figures {
+  @include row(space(6), flex-start);
+  flex-wrap: wrap;
+  margin: 0;
+
+  dt {
+    @include text(sm);
+    color: var(--ol-text-muted);
+  }
+
+  dd {
+    @include text(lg);
+    @include weight(bold);
+    margin: 0;
+  }
+}
+
+.my-stats__subtitle {
+  @include text(sm);
+  @include weight(semibold);
+  margin: 0 0 space(2);
+  color: var(--ol-text-muted);
+}
+
+.my-stats__split-text {
+  margin: 0 0 space(2);
+}
+
+// Organized and joined: a solid tone and a striped one, so that they are told apart without the colour too
+.tone {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--ol-ink);
+}
+
+.tone--organized {
+  background: var(--ol-ink);
+}
+
+.tone--joined {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--ol-surface),
+    var(--ol-surface) 3px,
+    var(--ol-ink) 3px,
+    var(--ol-ink) 4px
+  );
+}
+
+.split-bar {
+  @include radius(full);
+  display: flex;
+  height: space(3);
+  overflow: hidden;
+}
+
+.my-stats__activities {
+  @include stack(space(1));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-stats__activity {
+  @include row(space(3));
+  justify-content: space-between;
+}
+
+.my-stats__activity-name {
+  @include weight(semibold);
+}
+
+.my-stats__activity-plans {
+  @include text(sm);
+  color: var(--ol-text-muted);
+}
+
+.chart__columns {
+  display: flex;
+  gap: space(2);
+  align-items: flex-end;
+}
+
+.chart__column {
+  @include stack(space(1));
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+.chart__value {
+  @include text(sm);
+  @include weight(semibold);
+}
+
+.chart__track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 6rem;
+  border-bottom: 1px solid var(--ol-border-strong);
+}
+
+.chart__bar {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 2.5rem;
+  margin: 0 auto;
+}
+
+.chart__label {
+  @include text(sm);
+  @include truncate;
+  max-width: 100%;
+  color: var(--ol-text-muted);
+}
+
+.chart__legend {
+  @include cluster(space(4));
+  @include text(sm);
+  margin: space(3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart__key {
+  @include row(space(2));
+}
+
+.chart__swatch {
+  @include square(0.875rem);
+  flex: none;
+}

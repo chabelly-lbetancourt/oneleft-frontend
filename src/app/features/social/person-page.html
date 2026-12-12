@@ -78,19 +78,13 @@
       }
 
       @if (profile()?.hobbies?.length) {
-        <section class="person-hobbies" aria-labelledby="person-hobbies-title">
-          <h2 class="section-title" id="person-hobbies-title">
-            {{ 'social.hobbies' | transloco }}
-          </h2>
-          <ul class="hobby-chips">
-            @for (hobby of profile()!.hobbies; track hobby.activity) {
-              <li class="hobby-chip">
-                {{ activityKey(hobby.activity) | transloco }} ·
-                <span class="hobby-chip__level">{{ levelKey(hobby.level) | transloco }}</span>
-              </li>
-            }
-          </ul>
-        </section>
+        <!-- Their hobbies and who vouches for their level (HU-061); I may endorse someone else, never myself -->
+        <app-person-hobbies
+          [userId]="current.userId"
+          [name]="current.name"
+          [hobbies]="profile()!.hobbies"
+          [canEndorse]="current.relation !== 'SELF' && current.relation !== 'BLOCKED'"
+        />
       }
 
       @if (badges().length) {

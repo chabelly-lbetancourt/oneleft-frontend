@@ -2,12 +2,15 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
+import { Level } from '@shared/model/profile';
 import {
   BadgeProgress,
   KudosCount,
   KudosKind,
   LedgerPage,
+  MyStats,
   Perks,
+  PersonEndorsements,
   PersonStats,
   PlanKudos,
   Reputation,
@@ -58,6 +61,11 @@ export class ReputationApi {
     return this.http.get<PersonStats>(`${this.base}/people/${userId}/stats`);
   }
 
+  /** My statistics (HU-043): this month, my favourite activity, organized against joined, and the latest months. */
+  myStats(months = 6, activities = 5): Observable<MyStats> {
+    return this.http.get<MyStats>(`${this.base}/me/stats`, { params: { months, activities } });
+  }
+
   /** The kudos of a plan for me (HU-060): the others who arrived and what I gave each. */
   planKudos(planId: string): Observable<PlanKudos> {
     return this.http.get<PlanKudos>(`${this.base}/plans/${planId}/kudos`);
@@ -70,6 +78,16 @@ export class ReputationApi {
   /** The kudos someone has received, by kind. */
   kudosOf(userId: string): Observable<KudosCount[]> {
     return this.http.get<KudosCount[]>(`${this.base}/people/${userId}/kudos`);
+  }
+
+  /** Who vouches for the levels of someone (HU-061), the ones I gave them and where I can still endorse them. */
+  endorsementsOf(userId: string): Observable<PersonEndorsements> {
+    return this.http.get<PersonEndorsements>(`${this.base}/people/${userId}/endorsements`);
+  }
+
+  /** I vouch for the level someone declares in an activity: once per person and activity, for good. */
+  endorse(userId: string, activity: string, level: Level): Observable<unknown> {
+    return this.http.post(`${this.base}/people/${userId}/endorsements`, { activity, level });
   }
 
   /** URL of the scores of several people (1 to 50), for the lists of plans. */

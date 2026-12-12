@@ -448,6 +448,7 @@
       "NO_SHOW": "Not showing up to a plan that was held",
       "LATE_CANCELLATION": "Cancelling your own plan less than 1 h before it starts",
       "CONFIRMED_REPORT": "A confirmed report against you",
+      "ENDORSEMENT": "Someone you played with endorsing your level",
       "KUDOS": "Receiving a kudos from someone of your plan"
     },
     "trustedOrganizer": "Trusted organizer",
@@ -478,6 +479,7 @@
       "LATE_CANCELLATION": "You cancelled «{{title}}» less than 1 h before it started",
       "CONFIRMED_REPORT": "A report against you was confirmed",
       "KUDOS": "A kudos in «{{title}}»",
+      "ENDORSEMENT": "Someone you played with endorsed your level",
       "WEEKLY_STREAK": "Weekly streak: one more week in a row with plans"
     },
     "empty": "Nothing yet. Arrive at your plans and check in to start adding points.",
@@ -505,6 +507,39 @@
     "progress": "{{progress}} of {{goal}}",
     "earnedOn": "Earned on {{date}}",
     "none": "No badges yet."
+  },
+  "myStats": {
+    "title": "My statistics",
+    "loading": "Loading your statistics…",
+    "loadError": "Your statistics could not be loaded.",
+    "retry": "Try again",
+    "empty": "You have not arrived at any plan yet. Once you check in at the first one, you will see here how much and what you play.",
+    "thisMonth": "This month, {{count}} plans",
+    "thisMonthOne": "This month, 1 plan",
+    "thisMonthNone": "This month, no plans yet",
+    "completed": "Plans you arrived at",
+    "favorite": "Favourite activity",
+    "splitTitle": "Organized against joined",
+    "split": "{{organized}} organized by you and {{joined}} of other people",
+    "organized": "Organized by you",
+    "joined": "Of other people",
+    "activitiesTitle": "What you do the most",
+    "plans": "{{count}} plans",
+    "plansOne": "1 plan",
+    "monthsTitle": "Plans by month",
+    "month": "Month"
+  },
+  "endorsements": {
+    "endorsedBy": "endorsed by {{count}}",
+    "myLevel": "Endorsed by {{count}}. If you change your level, the endorsements of the old one do not count for the new one.",
+    "mine": "Your endorsement",
+    "endorse": "Endorse their level",
+    "endorseIn": "Endorse their level in {{activity}}",
+    "confirmTitle": "Do you endorse the level «{{level}}» of {{name}} in {{activity}}?",
+    "confirmHint": "It is for good: an endorsement cannot be changed or taken back. {{name}} will see that someone endorses their level, but will never know who.",
+    "confirm": "Yes, endorse",
+    "cancel": "Cancel",
+    "done": "You have endorsed the level of {{name}} in {{activity}}."
   },
   "kudos": {
     "title": "Give kudos to your group",
@@ -716,6 +751,15 @@
     "generic": "Something went wrong. Please try again.",
     "publishFailed": "The plan could not be published",
     "saveFailed": "The profile could not be saved",
+    "stats": {
+      "invalid": "That many months or activities cannot be asked for."
+    },
+    "endorsementFailed": "The endorsement could not be saved. Try again.",
+    "endorsement": {
+      "self": "You cannot endorse your own level.",
+      "notPlayedTogether": "You can only endorse someone you arrived at a plan of that activity with.",
+      "alreadyGiven": "You already endorsed their level in this activity."
+    },
     "validation": "Check the data you sent",
     "location": {
       "unavailable": "Geolocation is not available on this device",
