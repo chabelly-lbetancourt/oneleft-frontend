@@ -66,6 +66,12 @@
           @if (current.description) {
             <p>{{ current.description }}</p>
           }
+          @if (current.compatibility) {
+            <app-plan-compatibility
+              class="plan-card__compatibility"
+              [compatibility]="current.compatibility"
+            />
+          }
 
           <dl class="facts">
             <dt><i class="pi pi-clock" aria-hidden="true"></i></dt>

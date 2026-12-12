@@ -931,7 +931,26 @@
     "you": "Estás aquí",
     "privacy": "Tu ubicación solo se usa para buscar, con unos 100 m de precisión, y no se guarda.",
     "loading": "Buscando planes cerca…",
-    "categories": "Categorías"
+    "categories": "Categorías",
+    "sort": {
+      "label": "Ordenar por",
+      "DISTANCE": "Distancia",
+      "COMPATIBILITY": "Compatibilidad"
+    }
+  },
+  "compatibility": {
+    "score": "{{score}} % compatible",
+    "reasons": {
+      "SAME_ACTIVITY": "Es una de tus aficiones",
+      "SIMILAR_ACTIVITY": "Se parece a tus aficiones",
+      "NEW_ACTIVITY": "Una actividad nueva para ti",
+      "SAME_LEVEL": "De tu nivel",
+      "ANY_LEVEL": "Para cualquier nivel",
+      "CLOSE_LEVEL": "Cerca de tu nivel",
+      "LEVEL_GAP": "Lejos de tu nivel",
+      "BEGINNER_FRIENDLY": "Para principiantes",
+      "NEEDS_EXPERIENCE": "Pide experiencia"
+    }
   },
   "notices": {
     "joinedTitle": "Alguien se ha apuntado",

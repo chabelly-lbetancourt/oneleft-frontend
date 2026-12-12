@@ -9,6 +9,7 @@ import { ReputationLevel } from '@shared/model/reputation';
 import { clockTime, relativeStart, spotsKey } from '@shared/time/plan-time';
 import { IconTile } from '@components/icon-tile/icon-tile';
 import { PersonAvatar } from '@components/person-avatar/person-avatar';
+import { PlanCompatibility } from '@components/plan-compatibility/plan-compatibility';
 import { ReputationBadge } from '@components/reputation-badge/reputation-badge';
 import { SpotSlots } from '@components/spot-slots/spot-slots';
 
@@ -17,7 +18,7 @@ import { SpotSlots } from '@components/spot-slots/spot-slots';
  */
 @Component({
   selector: 'app-plan-ticket',
-  imports: [IconTile, PersonAvatar, ReputationBadge, SpotSlots, TranslocoPipe],
+  imports: [IconTile, PersonAvatar, PlanCompatibility, ReputationBadge, SpotSlots, TranslocoPipe],
   templateUrl: './plan-ticket.html',
   styleUrl: './plan-ticket.scss',
 })

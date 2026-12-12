@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -25,9 +25,10 @@ import { NativePlatform } from '@core/platform';
 import { NearbyStream } from '@core/realtime/nearby-stream';
 import { formatDistance } from '@shared/geo/distance';
 import { activityKey, CATEGORIES, categoryKey, groupActivities } from '@shared/model/activities';
+import { DEFAULT_SORT, NEARBY_SORTS, NearbySort } from '@shared/model/compatibility';
 import { BottomBar } from '@layout/bottom-bar/bottom-bar';
 import { PageLayout } from '@layout/page-layout/page-layout';
-import { NearbyPlan, NearbyPlanEvent, nearbyParams, NearbyQuery } from '@shared/model/nearby';
+import { NearbyPlan, NearbyPlanEvent, nearbyListParams, NearbyQuery } from '@shared/model/nearby';
 import { PersonPhoto, photoMap } from '@shared/model/photo';
 import { Reputation } from '@shared/model/reputation';
 import { NearbyMap } from './nearby-map';
@@ -92,6 +93,8 @@ export class NearbyPlans {
   /** Categories of activities to search (HU-068) */
   protected readonly categories = signal<string[]>([]);
   protected readonly view = signal<View>('list');
+  /** From the nearest or from the most compatible with me (HU-031); like the other filters, it lasts while the page does */
+  protected readonly sort = signal<NearbySort>(DEFAULT_SORT);
   protected readonly newPlan = signal<NearbyPlanEvent | null>(null);
 
   protected readonly activityKey = activityKey;
@@ -114,6 +117,10 @@ export class NearbyPlans {
     { label: this.translate('nearby.map'), value: 'map' as View, icon: 'pi pi-map' },
   ]);
 
+  protected readonly sortOptions = computed(() =>
+    NEARBY_SORTS.map((value) => ({ label: this.translate(`nearby.sort.${value}`), value })),
+  );
+
   protected readonly query = computed<NearbyQuery | undefined>(() => {
     const position = this.position();
     return position
@@ -129,9 +136,21 @@ export class NearbyPlans {
 
   protected readonly results = httpResource<NearbyPlan[]>(() => {
     const query = this.query();
-    return query ? { url: this.api.nearbyUrl(), params: nearbyParams(query) } : undefined;
+    return query
+      ? { url: this.api.nearbyUrl(), params: nearbyListParams(query, this.sort()) }
+      : undefined;
   });
   protected readonly plans = computed(() => (this.results.hasValue() ? this.results.value() : []));
+  /**
+   * Ordering by compatibility only makes sense when the plans say how well they fit me (HU-031): not without a known
+   * profile nor with a service that does not give it yet. Once offered it stays, so it does not come and go while
+   * the list is read again.
+   */
+  protected readonly canSort = linkedSignal<boolean, boolean>({
+    source: () =>
+      this.sort() !== DEFAULT_SORT || this.plans().some(({ plan }) => !!plan.compatibility),
+    computation: (offered, previous) => offered || (previous?.value ?? false),
+  });
   /** «1 plan» or «2 planes» above the list */
   protected readonly countKey = computed(() =>
     this.plans().length === 1 ? 'nearby.countOne' : 'nearby.count',

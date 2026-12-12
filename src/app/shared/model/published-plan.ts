@@ -1,4 +1,5 @@
 import { Audience } from './audience';
+import { Compatibility } from './compatibility';
 import { Level } from './profile';
 
 export interface MeetingPoint {
@@ -228,6 +229,8 @@ export interface Plan extends PublishPlan {
   minimum?: PlanMinimum | null;
   /** Only for the group of the plan, until it starts (HU-040) */
   arrivals?: Arrival[];
+  /** How well it fits me (HU-031); null if the plan is mine or my profile is not known, absent in an older service */
+  compatibility?: Compatibility | null;
 }
 
 /** A plan someone took part in, for their social profile (HU-048): what and when, never where. */

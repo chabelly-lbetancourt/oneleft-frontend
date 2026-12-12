@@ -1,0 +1,25 @@
+@use 'abstracts' as *;
+
+:host {
+  @include text(sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space(1) space(2);
+  color: var(--ol-text-muted);
+}
+
+// Nothing to show: no gap left in the card
+:host:empty {
+  display: none;
+}
+
+.plan-compatibility__score .pi {
+  font-size: 0.8em;
+}
+
+// The second reason after a dot, like the rest of the facts of a plan
+.plan-compatibility__reason + .plan-compatibility__reason::before {
+  content: '·';
+  margin-right: space(2);
+}

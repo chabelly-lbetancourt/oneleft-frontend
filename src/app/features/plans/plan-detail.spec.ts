@@ -1256,4 +1256,25 @@ describe('PlanDetail', () => {
     expect(element().querySelector('.plan-card')).not.toBeNull();
     expect(element().querySelector('.cancel-plan')).not.toBeNull();
   });
+
+  it('should say how well the plan fits me and why (HU-031)', async () => {
+    await create({
+      ...PLAN,
+      compatibility: { score: 80, reasons: ['SAME_ACTIVITY', 'CLOSE_LEVEL'] },
+    });
+    const fits = element().querySelector('.plan-card__compatibility');
+    expect(fits?.textContent).toContain('80 % compatible');
+    expect(fits?.textContent).toContain('Es una de tus aficiones');
+    expect(fits?.textContent).toContain('Cerca de tu nivel');
+  });
+
+  it('should say nothing about how the plan fits me when it is not known (HU-031)', async () => {
+    // My own plan or a profile that is not known
+    await create({ ...PLAN, compatibility: null });
+    expect(element().querySelector('app-plan-compatibility')).toBeNull();
+    // A service that does not give it yet
+    await create(PLAN);
+    expect(element().querySelector('app-plan-compatibility')).toBeNull();
+    expect(element().querySelector('.plan-card')).not.toBeNull();
+  });
 });
