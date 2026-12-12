@@ -11,7 +11,11 @@ x-e2e-env: &e2e-env
 services:
   gateway:
     image: ${ONELEFT_IMAGES:-ghcr.io/chabelly-lbetancourt/oneleft-}gateway:${ONELEFT_IMAGE_TAG:-pre}
-    environment: *e2e-env
+    environment:
+      <<: *e2e-env
+      # After about 124 tests the gateway stopped answering: it seems to run out of the threads that relay the
+      # real-time streams of each app the tests open (oneleft-backend#162). More threads, only here, until it is fixed
+      SERVER_TOMCAT_THREADS_MAX: '800'
   users:
     image: ${ONELEFT_IMAGES:-ghcr.io/chabelly-lbetancourt/oneleft-}users:${ONELEFT_IMAGE_TAG:-pre}
     environment: *e2e-env
