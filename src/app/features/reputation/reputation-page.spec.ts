@@ -105,6 +105,7 @@ describe('ReputationPage', () => {
       ['Cancelar tu propio plan a menos de 1 h del inicio', '−10'],
       ['Un reporte confirmado contra ti', '−50'],
       ['Recibir un kudos de alguien de tu plan', '+5'],
+      ['Que alguien con quien jugaste avale tu nivel', '+8'],
     ]);
     const entries = element().querySelectorAll('.entry');
     expect(entries[0].textContent).toContain('No te presentaste a «Running»');
@@ -308,6 +309,18 @@ describe('ReputationPage', () => {
     const first = element().querySelector('.entry')!;
     expect(first.textContent).toContain('Racha semanal: otra semana seguida con planes');
     expect(first.querySelector('.points')?.textContent).toBe('+15');
+  });
+
+  it('should explain an endorsement of my level in the ledger, without a plan (HU-061)', async () => {
+    api.ledger.mockReturnValueOnce(
+      of({ items: [entry('ENDORSEMENT', 8, null)], page: 0, size: 20, total: 1 }),
+    );
+    await create();
+
+    const first = element().querySelector('.entry')!;
+    expect(first.textContent).toContain('Alguien con quien jugaste avaló tu nivel');
+    expect(first.querySelector('a')).toBeNull();
+    expect(first.querySelector('.points')?.textContent).toBe('+8');
   });
 
   it('should say why an entry gave fewer points (HU-066)', async () => {

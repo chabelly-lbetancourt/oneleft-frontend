@@ -1,0 +1,152 @@
+@if (state() !== 'hidden') {
+  <section
+    class="my-stats form-section"
+    aria-labelledby="my-stats-title"
+    [attr.aria-busy]="state() === 'loading'"
+  >
+    <h2 class="section-title" id="my-stats-title">{{ 'myStats.title' | transloco }}</h2>
+    @switch (state()) {
+      @case ('loading') {
+        <div class="my-stats__loading" role="status">
+          <span class="sr-only">{{ 'myStats.loading' | transloco }}</span>
+          <app-card-skeleton [lines]="3" />
+        </div>
+      }
+      @case ('error') {
+        <div class="my-stats__error" role="alert">
+          @if (error(); as problem) {
+            <p-message severity="error">{{ problem.key | transloco: problem.params }}</p-message>
+          }
+          <p-button
+            class="my-stats__retry"
+            icon="pi pi-refresh"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            [label]="'myStats.retry' | transloco"
+            (onClick)="load()"
+          />
+        </div>
+      }
+      @default {
+        @if (empty()) {
+          <p class="my-stats__empty hint">{{ 'myStats.empty' | transloco }}</p>
+        } @else if (stats(); as mine) {
+          <p class="my-stats__month">
+            {{ thisMonthKey(mine.plansThisMonth) | transloco: { count: mine.plansThisMonth } }}
+          </p>
+          <dl class="my-stats__figures">
+            <div class="my-stats__figure">
+              <dt>{{ 'myStats.completed' | transloco }}</dt>
+              <dd class="my-stats__completed">{{ mine.plansCompleted }}</dd>
+            </div>
+            @if (mine.favoriteActivity; as favorite) {
+              <div class="my-stats__figure">
+                <dt>{{ 'myStats.favorite' | transloco }}</dt>
+                <dd class="my-stats__favorite">{{ activityKey(favorite) | transloco }}</dd>
+              </div>
+            }
+          </dl>
+
+          <div class="my-stats__split">
+            <h3 class="my-stats__subtitle">{{ 'myStats.splitTitle' | transloco }}</h3>
+            <p class="my-stats__split-text">
+              {{
+                'myStats.split'
+                  | transloco: { organized: mine.plansOrganized, joined: mine.plansJoined }
+              }}
+            </p>
+            <div class="split-bar" aria-hidden="true">
+              @if (organizedShare() > 0) {
+                <span class="tone tone--organized" [style.flex-grow]="organizedShare()"></span>
+              }
+              @if (organizedShare() < 100) {
+                <span class="tone tone--joined" [style.flex-grow]="100 - organizedShare()"></span>
+              }
+            </div>
+          </div>
+
+          @if (activities().length) {
+            <div class="my-stats__top">
+              <h3 class="my-stats__subtitle">{{ 'myStats.activitiesTitle' | transloco }}</h3>
+              <ol class="my-stats__activities">
+                @for (each of activities(); track each.activity) {
+                  <li class="my-stats__activity">
+                    <span class="my-stats__activity-name">{{
+                      activityKey(each.activity) | transloco
+                    }}</span>
+                    <span class="my-stats__activity-plans">{{
+                      plansKey(each.plans) | transloco: { count: each.plans }
+                    }}</span>
+                  </li>
+                }
+              </ol>
+            </div>
+          }
+
+          @if (months().length) {
+            <div class="my-stats__months">
+              <h3 class="my-stats__subtitle" id="my-stats-months-title">
+                {{ 'myStats.monthsTitle' | transloco }}
+              </h3>
+              <!-- The chart is for the eyes; the table below says the same to a screen reader -->
+              <div class="chart" aria-hidden="true">
+                <div class="chart__columns">
+                  @for (month of months(); track month.month) {
+                    <div class="chart__column">
+                      <span class="chart__value">{{ month.plans }}</span>
+                      <div class="chart__track">
+                        <div class="chart__bar" [style.height.%]="month.height">
+                          @if (month.organized) {
+                            <span
+                              class="tone tone--organized"
+                              [style.flex-grow]="month.organized"
+                            ></span>
+                          }
+                          @if (month.joined) {
+                            <span class="tone tone--joined" [style.flex-grow]="month.joined"></span>
+                          }
+                        </div>
+                      </div>
+                      <span class="chart__label">{{ month.shortName }}</span>
+                    </div>
+                  }
+                </div>
+                <ul class="chart__legend">
+                  <li class="chart__key">
+                    <span class="chart__swatch tone tone--organized"></span>
+                    {{ 'myStats.organized' | transloco }}
+                  </li>
+                  <li class="chart__key">
+                    <span class="chart__swatch tone tone--joined"></span>
+                    {{ 'myStats.joined' | transloco }}
+                  </li>
+                </ul>
+              </div>
+              <table class="my-stats__table sr-only" aria-labelledby="my-stats-months-title">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'myStats.month' | transloco }}</th>
+                    <th scope="col">{{ 'myStats.completed' | transloco }}</th>
+                    <th scope="col">{{ 'myStats.organized' | transloco }}</th>
+                    <th scope="col">{{ 'myStats.joined' | transloco }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (month of months(); track month.month) {
+                    <tr>
+                      <th scope="row">{{ month.longName }}</th>
+                      <td>{{ month.plans }}</td>
+                      <td>{{ month.organized }}</td>
+                      <td>{{ month.joined }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      }
+    }
+  </section>
+}

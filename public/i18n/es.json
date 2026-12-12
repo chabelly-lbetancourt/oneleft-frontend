@@ -448,6 +448,7 @@
       "NO_SHOW": "No presentarte a un plan que se celebró",
       "LATE_CANCELLATION": "Cancelar tu propio plan a menos de 1 h del inicio",
       "CONFIRMED_REPORT": "Un reporte confirmado contra ti",
+      "ENDORSEMENT": "Que alguien con quien jugaste avale tu nivel",
       "KUDOS": "Recibir un kudos de alguien de tu plan"
     },
     "trustedOrganizer": "Organizador de confianza",
@@ -478,6 +479,7 @@
       "LATE_CANCELLATION": "Cancelaste «{{title}}» a menos de 1 h del inicio",
       "CONFIRMED_REPORT": "Se confirmó un reporte contra ti",
       "KUDOS": "Un kudos en «{{title}}»",
+      "ENDORSEMENT": "Alguien con quien jugaste avaló tu nivel",
       "WEEKLY_STREAK": "Racha semanal: otra semana seguida con planes"
     },
     "empty": "Todavía no hay movimientos. Llega a tus planes y haz check-in para empezar a sumar.",
@@ -505,6 +507,39 @@
     "progress": "{{progress}} de {{goal}}",
     "earnedOn": "Conseguida el {{date}}",
     "none": "Todavía no tiene insignias."
+  },
+  "myStats": {
+    "title": "Mis estadísticas",
+    "loading": "Cargando tus estadísticas…",
+    "loadError": "No se han podido cargar tus estadísticas.",
+    "retry": "Reintentar",
+    "empty": "Todavía no has llegado a ningún plan. Cuando hagas check-in en el primero, aquí verás cuánto y a qué juegas.",
+    "thisMonth": "Este mes, {{count}} planes",
+    "thisMonthOne": "Este mes, 1 plan",
+    "thisMonthNone": "Este mes, todavía ningún plan",
+    "completed": "Planes a los que llegaste",
+    "favorite": "Actividad favorita",
+    "splitTitle": "Organizados frente a unidos",
+    "split": "{{organized}} organizados por ti y {{joined}} de otras personas",
+    "organized": "Organizados por ti",
+    "joined": "De otras personas",
+    "activitiesTitle": "Lo que más haces",
+    "plans": "{{count}} planes",
+    "plansOne": "1 plan",
+    "monthsTitle": "Planes por mes",
+    "month": "Mes"
+  },
+  "endorsements": {
+    "endorsedBy": "avalado por {{count}}",
+    "myLevel": "Avalado por {{count}}. Si cambias de nivel, los avales del anterior no cuentan para el nuevo.",
+    "mine": "Tu aval",
+    "endorse": "Avalar su nivel",
+    "endorseIn": "Avalar su nivel en {{activity}}",
+    "confirmTitle": "¿Avalas el nivel «{{level}}» de {{name}} en {{activity}}?",
+    "confirmHint": "Es definitivo: un aval no se puede cambiar ni retirar. {{name}} verá que alguien avala su nivel, pero nunca sabrá quién.",
+    "confirm": "Sí, avalar",
+    "cancel": "Cancelar",
+    "done": "Has avalado el nivel de {{name}} en {{activity}}."
   },
   "kudos": {
     "title": "Da kudos a tu grupo",
@@ -716,6 +751,15 @@
     "generic": "Algo ha fallado. Inténtalo de nuevo.",
     "publishFailed": "No se ha podido publicar el plan",
     "saveFailed": "No se ha podido guardar el perfil",
+    "stats": {
+      "invalid": "No se pueden pedir tantos meses o actividades."
+    },
+    "endorsementFailed": "No se ha podido guardar el aval. Inténtalo de nuevo.",
+    "endorsement": {
+      "self": "No puedes avalar tu propio nivel.",
+      "notPlayedTogether": "Solo puedes avalar a alguien con quien hayas llegado a un plan de esa actividad.",
+      "alreadyGiven": "Ya avalaste su nivel en esta actividad."
+    },
     "validation": "Revisa los datos enviados",
     "location": {
       "unavailable": "La geolocalización no está disponible en este dispositivo",

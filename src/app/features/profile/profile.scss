@@ -80,9 +80,14 @@
   @include stack(space(2));
   @include enter(ol-fade-up, 0ms, var(--ol-duration-base));
   @include up(sm) {
-    flex-direction: row;
+    flex-flow: row wrap;
     align-items: center;
   }
+}
+
+// Who vouches for the level of the row (HU-061): a line of its own under it
+.hobby-row__endorsed {
+  flex-basis: 100%;
 }
 
 .hobby-row__activity {

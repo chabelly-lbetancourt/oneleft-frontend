@@ -1,0 +1,66 @@
+@use 'abstracts' as *;
+
+// The hobbies of someone and who vouches for their level (HU-048, HU-061)
+:host {
+  display: block;
+}
+
+.person-hobbies {
+  @include stack(space(2));
+}
+
+.hobby-chips {
+  @include cluster(space(2));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hobby {
+  @include cluster(space(1));
+  align-items: center;
+}
+
+.hobby-chip {
+  @include radius(full);
+  @include text(sm);
+  @include weight(semibold);
+  padding: space(1) space(3);
+  background: var(--ol-surface-muted);
+}
+
+.hobby-chip__level,
+.hobby-chip__endorsed {
+  @include weight(regular);
+  color: var(--ol-text-muted);
+}
+
+.hobby__mine {
+  @include text(sm);
+  color: var(--ol-text-muted);
+}
+
+.endorse-confirm {
+  @include stack(space(2));
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.endorse-confirm__title {
+  @include weight(semibold);
+  margin: 0;
+}
+
+.endorse-confirm__hint {
+  margin: 0;
+}
+
+.endorse-confirm__actions {
+  @include cluster(space(2));
+}
+
+.endorse-status:focus-visible {
+  @include focus-ring;
+}

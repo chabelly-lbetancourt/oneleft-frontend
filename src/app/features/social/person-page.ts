@@ -24,17 +24,17 @@ import { BadgeList } from '@components/badge-list/badge-list';
 import { CardSkeleton } from '@components/card-skeleton/card-skeleton';
 import { PersonActivity } from '@components/person-activity/person-activity';
 import { PersonAvatar } from '@components/person-avatar/person-avatar';
+import { PersonHobbies } from '@components/person-hobbies/person-hobbies';
 import { ReportForm } from '@components/report-form/report-form';
 import { ReputationBadge } from '@components/reputation-badge/reputation-badge';
 import { PageLayout } from '@layout/page-layout/page-layout';
-import { activityKey } from '@shared/model/activities';
-import { levelKey, PublicProfile } from '@shared/model/profile';
+import { PublicProfile } from '@shared/model/profile';
 import { BadgeProgress, KudosCount, PersonStats, ReputationLevel } from '@shared/model/reputation';
 import { SocialPerson } from '@shared/model/social';
 
 /**
- * Someone as I see them, their social profile (HU-047, HU-048): their photo, name, bio, hobbies, counts, statistics,
- * reputation and badges; following them, asking to if their profile is private, or stopping; and their recent plans
+ * Someone as I see them, their social profile (HU-047, HU-048): their photo, name, bio, hobbies (with who vouches for
+ * their level, HU-061), counts, statistics, reputation and badges; following them, asking to if their profile is private, or stopping; and their recent plans
  * and their network, if their profile lets me see them. Blocking or reporting them (HU-033): blocking asks first and
  * they are not told.
  */
@@ -48,6 +48,7 @@ import { SocialPerson } from '@shared/model/social';
     PageLayout,
     PersonActivity,
     PersonAvatar,
+    PersonHobbies,
     ReportForm,
     ReputationBadge,
     RouterLink,
@@ -83,8 +84,6 @@ export class PersonPage {
   protected readonly profile = signal<PublicProfile | null>(null);
   /** What they have done (HU-048); null when it cannot be known */
   protected readonly stats = signal<PersonStats | null>(null);
-  protected readonly activityKey = activityKey;
-  protected readonly levelKey = levelKey;
   protected readonly notFound = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<ApiErrorMessage | null>(null);

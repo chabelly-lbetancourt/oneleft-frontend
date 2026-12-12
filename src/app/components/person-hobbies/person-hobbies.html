@@ -1,0 +1,87 @@
+<section class="person-hobbies" aria-labelledby="person-hobbies-title">
+  <h2 class="section-title" id="person-hobbies-title">{{ 'social.hobbies' | transloco }}</h2>
+  <ul class="hobby-chips">
+    @for (hobby of hobbies(); track hobby.activity) {
+      <li class="hobby">
+        <span class="hobby-chip">
+          {{ activityKey(hobby.activity) | transloco }} ·
+          <span class="hobby-chip__level">{{ levelKey(hobby.level) | transloco }}</span>
+          @if (endorsedBy(hobby); as count) {
+            <span class="hobby-chip__endorsed">
+              ({{ 'endorsements.endorsedBy' | transloco: { count } }})</span
+            >
+          }
+        </span>
+        @if (endorsedByMe(hobby)) {
+          <span class="hobby__mine">
+            <i class="pi pi-check" aria-hidden="true"></i>
+            {{ 'endorsements.mine' | transloco }}
+          </span>
+        }
+        @if (endorsable(hobby)) {
+          <p-button
+            class="endorse-button"
+            icon="pi pi-verified"
+            size="small"
+            [text]="true"
+            [label]="'endorsements.endorse' | transloco"
+            [ariaLabel]="'endorsements.endorseIn' | transloco: { activity: activityName(hobby) }"
+            [disabled]="busy()"
+            (onClick)="ask(hobby, $event)"
+          />
+        }
+      </li>
+    }
+  </ul>
+
+  @if (confirming(); as hobby) {
+    <div
+      class="endorse-confirm panel-muted"
+      #confirmPanel
+      tabindex="-1"
+      role="group"
+      aria-labelledby="endorse-confirm-title"
+    >
+      <p class="endorse-confirm__title" id="endorse-confirm-title">
+        {{
+          'endorsements.confirmTitle'
+            | transloco
+              : {
+                  name: name(),
+                  level: levelName(hobby),
+                  activity: activityName(hobby),
+                }
+        }}
+      </p>
+      <p class="endorse-confirm__hint muted">
+        {{ 'endorsements.confirmHint' | transloco: { name: name() } }}
+      </p>
+      <div class="endorse-confirm__actions">
+        <p-button
+          class="endorse-confirm-button"
+          icon="pi pi-verified"
+          [label]="'endorsements.confirm' | transloco"
+          [loading]="busy()"
+          (onClick)="endorse(hobby)"
+        />
+        <p-button
+          class="endorse-cancel"
+          severity="secondary"
+          [text]="true"
+          [label]="'endorsements.cancel' | transloco"
+          [disabled]="busy()"
+          (onClick)="cancel()"
+        />
+      </div>
+    </div>
+  }
+
+  <!-- Always there, so that a screen reader hears what is written in it -->
+  <div class="endorse-status" #status tabindex="-1" role="status" aria-live="polite">
+    @if (result(); as said) {
+      <p-message class="endorse-result" [severity]="said.severity">{{
+        said.key | transloco: said.params
+      }}</p-message>
+    }
+  </div>
+</section>

@@ -10,7 +10,7 @@ import { ApproximateLocation, LocationError } from '@core/geo/approximate-locati
 import { MyPhoto } from '@core/photos/my-photo';
 import { PhotoFileError } from '@shared/image/square-photo';
 import { Catalog, MyProfile } from '@shared/model/profile';
-import { Reputation } from '@shared/model/reputation';
+import { MyStats, PersonEndorsements, Reputation } from '@shared/model/reputation';
 import { TranslocoService } from '@jsverse/transloco';
 import { Profile } from './profile';
 import { translocoTesting } from '@testing/transloco-testing';
@@ -46,6 +46,12 @@ describe('Profile', () => {
     mine: vi.fn((): Observable<Reputation> =>
       of({ userId: 'a624d063', score: 20, level: 'NEW', nextLevelAt: 100 }),
     ),
+    // A service without the endorsements of my levels (HU-061), unless a test gives them
+    endorsementsOf: vi.fn((): Observable<PersonEndorsements> =>
+      throwError(() => ({ status: 404 })),
+    ),
+    // A service without my statistics (HU-043), unless a test gives them
+    myStats: vi.fn((): Observable<MyStats> => throwError(() => ({ status: 404 }))),
   };
   const myPhoto = {
     url: signal<string | null>(null),
@@ -127,6 +133,56 @@ describe('Profile', () => {
     expect(
       element().querySelector('.profile-reputation')?.textContent?.replace(/\s+/g, ' '),
     ).toContain('Reputación 135 Nivel⚡ Habitual Organizador de confianza');
+  });
+
+  it('should show my statistics between my card and the form (HU-043)', async () => {
+    reputationApi.myStats.mockReturnValueOnce(
+      of({
+        plansThisMonth: 6,
+        plansCompleted: 42,
+        plansOrganized: 12,
+        plansJoined: 30,
+        favoriteActivity: 'PADEL',
+        activities: [{ activity: 'PADEL', plans: 17 }],
+        months: [{ month: '2026-11', plans: 6, organized: 2, joined: 4 }],
+      }),
+    );
+    fixture = TestBed.createComponent(Profile);
+    await render();
+
+    const stats = element().querySelector('app-my-stats')!;
+    expect(stats.querySelector('.my-stats__month')?.textContent).toContain('Este mes, 6 planes');
+    expect(stats.previousElementSibling?.classList).toContain('profile-card');
+    expect(stats.nextElementSibling?.classList).toContain('profile-form');
+  });
+
+  it('should say who vouches for the level of a hobby as it is now (HU-061)', async () => {
+    reputationApi.endorsementsOf.mockReturnValueOnce(
+      of({
+        userId: 'a624d063',
+        endorsements: [{ activity: 'PADEL', level: 'INTERMEDIATE', count: 7 }],
+        mine: [],
+        endorsable: [],
+      }),
+    );
+    fixture = TestBed.createComponent(Profile);
+    component = fixture.componentInstance as Profile & Record<string, unknown>;
+    await render();
+
+    expect(reputationApi.endorsementsOf).toHaveBeenCalledWith('me');
+    expect(element().querySelector('.hobby-row__endorsed')?.textContent).toContain('Avalado por 7');
+
+    // Another level has no endorsements of its own
+    (component['hobbies'] as { at(i: number): { patchValue(v: object): void } })
+      .at(0)
+      .patchValue({ level: 'ADVANCED' });
+    await render();
+    expect(element().querySelector('.hobby-row__endorsed')).toBeNull();
+  });
+
+  it('should go on without my statistics when the service does not have them', () => {
+    expect(element().querySelector('.my-stats')).toBeNull();
+    expect(element().querySelector('.profile-form')).not.toBeNull();
   });
 
   it('should offer to add a photo, open the file picker and confirm the new one (HU-020)', async () => {

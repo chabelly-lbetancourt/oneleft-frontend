@@ -129,7 +129,7 @@ test('opens my reputation from the profile and explains why it went up or down',
   await expect(badges).toHaveCount(2);
   await expect(badges.first()).toContainText(t('badges.names.FIRST_PLAN_ORGANIZED'));
   await expect(badges.nth(1).getByRole('progressbar')).toHaveAttribute('value', '3');
-  await expect(page.locator('.rule')).toHaveCount(6);
+  await expect(page.locator('.rule')).toHaveCount(7);
   const entries = page.locator('.entry');
   await expect(entries).toHaveCount(3);
   await expect(entries.first()).toContainText(t('reputation.reasons.WEEKLY_STREAK'));

@@ -30,6 +30,16 @@ describe('ReputationApi', () => {
     http.expectOne({ method: 'GET', url: `${base}/people/ana/badges` }).flush([]);
     api.statsOf('ana').subscribe();
     http.expectOne({ method: 'GET', url: `${base}/people/ana/stats` }).flush({});
+    // Endorsements (HU-061)
+    api.endorsementsOf('ana').subscribe();
+    http.expectOne({ method: 'GET', url: `${base}/people/ana/endorsements` }).flush({});
+    api.endorse('ana', 'PADEL', 'INTERMEDIATE').subscribe();
+    const endorse = http.expectOne({ method: 'POST', url: `${base}/people/ana/endorsements` });
+    expect(endorse.request.body).toEqual({ activity: 'PADEL', level: 'INTERMEDIATE' });
+    endorse.flush({});
+    // My statistics (HU-043)
+    api.myStats().subscribe();
+    http.expectOne(`${base}/me/stats?months=6&activities=5`).flush({});
     expect(api.scoresUrl()).toBe(`${base}/scores`);
     // Kudos (HU-060)
     api.planKudos('p1').subscribe();

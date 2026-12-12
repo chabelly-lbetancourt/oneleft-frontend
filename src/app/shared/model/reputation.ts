@@ -1,4 +1,9 @@
-/** Why the reputation changes (HU-009); the weekly streak (HU-062) gives a bonus that grows week after week. */
+import { Hobby, Level } from './profile';
+
+/**
+ * Why the reputation changes (HU-009); the weekly streak (HU-062) gives a bonus that grows week after week, and an
+ * endorsement of my level (HU-061) has no plan.
+ */
 export type ReputationReason =
   | 'ATTENDED'
   | 'ORGANIZED_HELD'
@@ -6,7 +11,8 @@ export type ReputationReason =
   | 'LATE_CANCELLATION'
   | 'CONFIRMED_REPORT'
   | 'KUDOS'
-  | 'WEEKLY_STREAK';
+  | 'WEEKLY_STREAK'
+  | 'ENDORSEMENT';
 
 /** The rules, in the order they are explained, with their points. */
 export const REPUTATION_RULES: readonly { reason: ReputationReason; points: number }[] = [
@@ -16,6 +22,7 @@ export const REPUTATION_RULES: readonly { reason: ReputationReason; points: numb
   { reason: 'LATE_CANCELLATION', points: -10 },
   { reason: 'CONFIRMED_REPORT', points: -50 },
   { reason: 'KUDOS', points: 5 },
+  { reason: 'ENDORSEMENT', points: 8 },
 ];
 
 /** The level of someone, from their score (HU-062). */
@@ -80,6 +87,38 @@ export interface PersonStats {
   plansCompleted: number;
   plansOrganized: number;
   activities: number;
+}
+
+/** The plans I arrived at of one activity (HU-043). */
+export interface ActivityPlans {
+  activity: string;
+  plans: number;
+}
+
+/** My plans in one month (HU-043): {@code month} is the year and the month, as in «2026-11». */
+export interface MonthPlans {
+  month: string;
+  /** The plans I arrived at */
+  plans: number;
+  /** The plans I organized that were held */
+  organized: number;
+  /** The plans of someone else I arrived at */
+  joined: number;
+}
+
+/**
+ * My statistics (HU-043): how much and what I play. Only plans held, with a check-in, count. {@code activities} come
+ * the most done first and {@code months} the oldest first, this one the last, also those without plans;
+ * {@code favoriteActivity} is null without plans.
+ */
+export interface MyStats {
+  plansThisMonth: number;
+  plansCompleted: number;
+  plansOrganized: number;
+  plansJoined: number;
+  favoriteActivity: string | null;
+  activities: ActivityPlans[];
+  months: MonthPlans[];
 }
 
 /**
@@ -173,6 +212,42 @@ export interface KudosCount {
   kind: KudosKind;
   count: number;
 }
+
+/** How many people vouch for a level of someone in an activity (HU-061). */
+export interface EndorsementCount {
+  activity: string;
+  level: Level;
+  count: number;
+}
+
+/** An endorsement I gave: the level I vouched for in an activity, for good. */
+export interface GivenEndorsement {
+  activity: string;
+  level: Level;
+  givenAt: string;
+}
+
+/**
+ * The endorsements of someone as I see them (HU-061): the counts by activity and level, the ones I gave them and the
+ * activities I can still endorse them in (empty for myself). Never who the others are.
+ */
+export interface PersonEndorsements {
+  userId: string;
+  endorsements: EndorsementCount[];
+  mine: GivenEndorsement[];
+  endorsable: string[];
+}
+
+/**
+ * How many people vouch for the level someone declares now in an activity: the endorsements of another level do not
+ * count for this one. 0 without any.
+ */
+export const endorsedBy = (
+  endorsements: readonly EndorsementCount[] | null | undefined,
+  hobby: Hobby,
+): number =>
+  endorsements?.find((each) => each.activity === hobby.activity && each.level === hobby.level)
+    ?.count ?? 0;
 
 /** Real-time notice: someone of a plan gave me a kudos (event kudos). */
 export interface KudosNotice {
