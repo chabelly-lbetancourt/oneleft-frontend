@@ -26,7 +26,8 @@
     "feed": "OneLeft · Your network’s activity",
     "blocked": "OneLeft · Blocked people",
     "account": "OneLeft · My data",
-    "privacy": "OneLeft · Privacy"
+    "privacy": "OneLeft · Privacy",
+    "trusted": "OneLeft · Shared plan"
   },
   "tabs": {
     "label": "Main navigation",
@@ -549,6 +550,58 @@
       "tooBig": "The photo is too big. Try another one."
     }
   },
+  "trusted": {
+    "title": "Trusted contact",
+    "hint": "Create a link so that someone you trust knows where, when and with whom you are meeting. They need no OneLeft account.",
+    "sees": "Whoever opens the link sees the plan, its start and end time, the exact meeting point, who organizes it and that you share it. Nothing else about the group or the chat.",
+    "once": "The address of the link is shown only once, when you create it: OneLeft does not keep it.",
+    "expires": "It stops working when the plan ends or if you leave it, and you can revoke it earlier.",
+    "create": "Create link and share",
+    "limit": "You have {{max}} links in force, the maximum. Revoke one to create another.",
+    "createdTitle": "Your link is ready",
+    "onceNow": "You will only see it this once. Share or copy it now; if you lose it, revoke it and create another.",
+    "linkLabel": "Address of the link",
+    "share": "Share",
+    "copy": "Copy link",
+    "done": "Done",
+    "copied": "Link copied: paste it in a message to your contact.",
+    "copyFailed": "The link could not be copied. Select it and copy it by hand.",
+    "shareText": "I'm sharing my plan “{{title}}” so you know where, when and with whom I'm meeting.",
+    "loading": "Loading your links…",
+    "listTitle": "Your links in force",
+    "link": "Link {{number}}",
+    "linkDates": "Created on {{created}} · expires on {{expires}}",
+    "revoke": "Revoke",
+    "revokeLabel": "Revoke link {{number}}",
+    "revokeConfirm": "Revoke this link? Whoever has it will stop seeing the plan.",
+    "revokeYes": "Yes, revoke",
+    "cancel": "Cancel",
+    "revoked": "Link revoked: it shows nothing any more.",
+    "page": {
+      "loading": "Loading the plan…",
+      "heading": "A plan shared with you",
+      "intro": "{{name}} shared this plan with you so you know where and when they are meeting.",
+      "status": "Status",
+      "statuses": {
+        "OPEN": "Scheduled",
+        "FULL": "Scheduled",
+        "IN_PROGRESS": "In progress",
+        "FINISHED": "Finished",
+        "CANCELLED": "Cancelled: the plan is not happening"
+      },
+      "starts": "Starts",
+      "ends": "Ends",
+      "place": "Meeting point",
+      "organizer": "Organized by",
+      "sharedBy": "Shared by",
+      "validUntil": "This link works until {{date}}.",
+      "readOnly": "It is read only: it shows nobody else of the plan and you need no account.",
+      "unavailable": "This link is no longer available",
+      "unavailableHint": "If you need it, ask whoever sent it to you for a new one.",
+      "loadError": "The plan could not be loaded. Try again in a moment.",
+      "retry": "Try again"
+    }
+  },
   "publish": {
     "title": "Publish a plan",
     "what": "What's the plan?",
@@ -847,7 +900,14 @@
       "birthDateLocked": "You can no longer change your date of birth",
       "birthDate": "The date of birth is not valid"
     },
-    "demographicsFailed": "The details could not be saved"
+    "demographicsFailed": "The details could not be saved",
+    "trustedLinkFailed": "The link could not be created. Try again.",
+    "trustedLinkRevokeFailed": "The link could not be revoked. Try again.",
+    "trustedLink": {
+      "planOver": "The plan has finished or been cancelled: no links can be created.",
+      "limit": "You already have 5 links in force for this plan. Revoke one to create another.",
+      "notFound": "This link is no longer available"
+    }
   },
   "nearby": {
     "title": "Nearby plans",

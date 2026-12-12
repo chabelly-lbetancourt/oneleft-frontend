@@ -248,6 +248,9 @@ jobs:
           curl -fs http://localhost:8080/i18n/es.json > /dev/null
           curl -fsI http://localhost:8080/ | grep -qi 'x-content-type-options: nosniff'
           curl -fsI http://localhost:8080/push-sw.js | grep -qi 'cache-control: no-cache'
+          curl -fs http://localhost:8080/trusted/any-secret | grep -q '<app-root'
+          curl -fsI http://localhost:8080/trusted/any-secret | grep -qi 'referrer-policy: no-referrer'
+          curl -fsI http://localhost:8080/trusted/any-secret | grep -qi 'x-robots-tag: noindex'
           docker rm -f web
 
       - name: Publish (pre and main)

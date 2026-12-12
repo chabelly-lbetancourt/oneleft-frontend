@@ -119,5 +119,11 @@ export const routes: Routes = [
     loadComponent: () => import('@features/plans/plan-detail').then((m) => m.PlanDetail),
     title: 'titles.plan',
   },
+  {
+    // Public and outside the guards: a plan as the trusted contact of someone who goes to it sees it (HU-034)
+    path: 'trusted/:token',
+    loadComponent: () => import('@features/plans/trusted-plan').then((m) => m.TrustedPlanPage),
+    title: 'titles.trusted',
+  },
   { path: '**', redirectTo: '' },
 ];

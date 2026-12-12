@@ -459,6 +459,9 @@
             <p class="hint">{{ 'plan.arrivalsHint' | transloco }}</p>
           </div>
         }
+        @if (withTrustedContact()) {
+          <app-trusted-contact [plan]="current" />
+        }
         @if (inChat()) {
           <app-activity-visibility [planId]="current.id" />
         }

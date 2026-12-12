@@ -9,6 +9,10 @@ const OSM_ENGINES: Record<TravelMode, string> = {
 
 const point = ({ latitude, longitude }: RoutePoint): string => `${latitude},${longitude}`;
 
+/** A place on openstreetmap.org, with its marker: the map of the app, without Google. */
+export const osmMapUrl = ({ latitude, longitude }: RoutePoint): string =>
+  `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`;
+
 /**
  * geo: URI (RFC 5870 and the Android extension `q=lat,lon(label)`): Android offers every maps app installed (Google
  * Maps, OsmAnd, Organic Maps…), which then navigates from where the device is. The brackets would end the label early,
