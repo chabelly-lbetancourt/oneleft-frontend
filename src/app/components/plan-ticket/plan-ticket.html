@@ -40,6 +40,12 @@
         }
       </p>
     }
+    @if (current.compatibility) {
+      <app-plan-compatibility
+        class="plan-ticket__compatibility"
+        [compatibility]="current.compatibility"
+      />
+    }
     <div class="plan-ticket__bottom">
       <p class="plan-ticket__place">
         <i class="pi pi-map-marker icon-xs" aria-hidden="true"></i>

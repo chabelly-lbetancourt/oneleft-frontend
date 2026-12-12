@@ -76,4 +76,20 @@ describe('PlanTicket', () => {
     fixture.detectChanges();
     expect(organizer()).toContain('Nivel⚡ Habitual Organizador de confianza');
   });
+
+  it('should say how well the plan fits me, and nothing when it is not known (HU-031)', () => {
+    const fits = render(null, {
+      compatibility: { score: 80, reasons: ['SAME_ACTIVITY', 'CLOSE_LEVEL'] },
+    }).querySelector('.plan-ticket__compatibility');
+    expect(fits?.textContent).toContain('80 % compatible');
+    expect(fits?.textContent).toContain('Es una de tus aficiones');
+    expect(fits?.textContent).toContain('Cerca de tu nivel');
+
+    TestBed.resetTestingModule();
+    expect(
+      render(null, { compatibility: null }).querySelector('app-plan-compatibility'),
+    ).toBeNull();
+    TestBed.resetTestingModule();
+    expect(render(null).querySelector('app-plan-compatibility')).toBeNull();
+  });
 });

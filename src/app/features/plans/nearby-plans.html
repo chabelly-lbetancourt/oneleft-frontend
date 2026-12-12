@@ -70,6 +70,24 @@
         [placeholder]="'nearby.allActivities' | transloco"
         [ariaLabel]="'nearby.activities' | transloco"
       />
+      @if (canSort()) {
+        <div class="filters__group">
+          <span class="field-label" id="nearby-sort-label">{{
+            'nearby.sort.label' | transloco
+          }}</span>
+          <p-selectbutton
+            class="sort-filter"
+            [options]="sortOptions()"
+            [ngModel]="sort()"
+            (ngModelChange)="sort.set($event)"
+            optionLabel="label"
+            optionValue="value"
+            [allowEmpty]="false"
+            size="small"
+            ariaLabelledBy="nearby-sort-label"
+          />
+        </div>
+      }
       <small class="muted">
         <i class="pi pi-lock icon-xs" aria-hidden="true"></i> {{ 'nearby.privacy' | transloco }}
       </small>

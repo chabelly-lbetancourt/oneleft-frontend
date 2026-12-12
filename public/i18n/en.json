@@ -931,7 +931,26 @@
     "you": "You are here",
     "privacy": "Your location is only used to search, with about 100 m precision, and it is not stored.",
     "loading": "Looking for plans nearby…",
-    "categories": "Categories"
+    "categories": "Categories",
+    "sort": {
+      "label": "Sort by",
+      "DISTANCE": "Distance",
+      "COMPATIBILITY": "Compatibility"
+    }
+  },
+  "compatibility": {
+    "score": "{{score}}% compatible",
+    "reasons": {
+      "SAME_ACTIVITY": "One of your hobbies",
+      "SIMILAR_ACTIVITY": "Similar to your hobbies",
+      "NEW_ACTIVITY": "A new activity for you",
+      "SAME_LEVEL": "At your level",
+      "ANY_LEVEL": "For any level",
+      "CLOSE_LEVEL": "Close to your level",
+      "LEVEL_GAP": "Far from your level",
+      "BEGINNER_FRIENDLY": "Beginner friendly",
+      "NEEDS_EXPERIENCE": "Asks for experience"
+    }
   },
   "notices": {
     "joinedTitle": "Someone joined",

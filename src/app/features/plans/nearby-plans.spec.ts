@@ -331,4 +331,128 @@ describe('NearbyPlans', () => {
     ]);
     expect(element().querySelector('h1')?.textContent).toContain('Nearby plans');
   });
+
+  describe('compatibility (HU-031)', () => {
+    const fitting = (id: string, score: number, reasons: string[]): NearbyPlan => {
+      const plan = nearby(id, 'PADEL', 100);
+      return { ...plan, plan: { ...plan.plan, compatibility: { score, reasons } } };
+    };
+    // The reputation and the photos of the organizers, answered before the list is asked again
+    const answerOrganizers = async () => {
+      http
+        .match(
+          (request) =>
+            request.url.endsWith('/api/v1/reputation/scores') ||
+            request.url.endsWith('/api/v1/users/photos'),
+        )
+        .forEach((request) => request.flush([]));
+      await render();
+    };
+    const sortButtons = () => [
+      ...element().querySelectorAll<HTMLElement>('.sort-filter p-togglebutton'),
+    ];
+
+    it('should say how well each plan fits me and offer to order by it', async () => {
+      await create();
+      const request = nearbyRequest();
+      expect(request.request.params.has('sort')).toBe(false);
+      request.flush([
+        fitting('a', 80, ['SAME_ACTIVITY', 'CLOSE_LEVEL']),
+        fitting('b', 30, ['SIMILAR_ACTIVITY', 'UNKNOWN_REASON']),
+      ]);
+      await render();
+
+      const cards = element().querySelectorAll('.nearby-card');
+      expect(cards[0].textContent).toContain('80 % compatible');
+      expect(cards[0].textContent).toContain('Es una de tus aficiones');
+      expect(cards[0].textContent).toContain('Cerca de tu nivel');
+      expect(cards[1].textContent).toContain('30 % compatible');
+      expect(cards[1].textContent).toContain('Se parece a tus aficiones');
+      expect(cards[1].textContent).not.toContain('UNKNOWN_REASON');
+
+      // The control has its visible label as its name
+      const group = element().querySelector('.sort-filter');
+      const label = element().querySelector('#nearby-sort-label');
+      expect(label?.textContent?.trim()).toBe('Ordenar por');
+      expect(group?.getAttribute('role')).toBe('group');
+      expect(group?.getAttribute('aria-labelledby')).toBe('nearby-sort-label');
+      expect(sortButtons().map((button) => button.textContent?.trim())).toEqual([
+        'Distancia',
+        'Compatibilidad',
+      ]);
+    });
+
+    it('should ask for the list again from the most compatible, and back by distance', async () => {
+      await create();
+      nearbyRequest().flush([fitting('a', 30, ['NEW_ACTIVITY', 'ANY_LEVEL'])]);
+      await render();
+      await answerOrganizers();
+
+      set('sort', 'COMPATIBILITY');
+      await render();
+      const sorted = nearbyRequest();
+      expect(sorted.request.params.get('sort')).toBe('COMPATIBILITY');
+      expect(sorted.request.params.get('radius')).toBe('5000');
+      sorted.flush([fitting('b', 100, ['SAME_ACTIVITY', 'SAME_LEVEL'])]);
+      await render();
+      expect(element().querySelector('.nearby-card')?.textContent).toContain('100 % compatible');
+      // The order is not part of the real-time search: its stream is not opened again
+      expect(stream.watch).toHaveBeenCalledTimes(1);
+      await answerOrganizers();
+
+      set('sort', 'DISTANCE');
+      await render();
+      const byDistance = nearbyRequest();
+      expect(byDistance.request.params.has('sort')).toBe(false);
+      // The control stays while the list is read again, and after it
+      expect(element().querySelector('.sort-filter')).not.toBeNull();
+      byDistance.flush([]);
+      await render();
+      expect(element().querySelector('.sort-filter')).not.toBeNull();
+    });
+
+    it('should keep the chosen order with other filters, and its control with an empty list', async () => {
+      await create();
+      nearbyRequest().flush([fitting('a', 30, ['NEW_ACTIVITY', 'ANY_LEVEL'])]);
+      await render();
+      await answerOrganizers();
+      set('sort', 'COMPATIBILITY');
+      await render();
+      nearbyRequest().flush([]);
+      await render();
+      expect(element().querySelector('.sort-filter')).not.toBeNull();
+
+      set('radius', 1000);
+      await render();
+      const request = nearbyRequest();
+      expect(request.request.params.get('sort')).toBe('COMPATIBILITY');
+      request.flush([]);
+    });
+
+    it('should show nothing about it when no plan says how it fits me', async () => {
+      await create();
+      // My profile is not known (null) or the service does not give it yet (absent)
+      const unknown = nearby('a', 'PADEL', 34);
+      nearbyRequest().flush([
+        { ...unknown, plan: { ...unknown.plan, compatibility: null } },
+        nearby('b', 'PADEL', 90),
+      ]);
+      await render();
+
+      expect(element().querySelectorAll('.nearby-card').length).toBe(2);
+      expect(element().querySelector('app-plan-compatibility')).toBeNull();
+      expect(element().querySelector('.sort-filter')).toBeNull();
+    });
+
+    it('should name the orders in the active language', async () => {
+      await create();
+      nearbyRequest().flush([]);
+      TestBed.inject(TranslocoService).setActiveLang('en');
+      await render();
+      const labels = (component['sortOptions'] as () => { label: string }[])().map(
+        (option) => option.label,
+      );
+      expect(labels).toEqual(['Distance', 'Compatibility']);
+    });
+  });
 });

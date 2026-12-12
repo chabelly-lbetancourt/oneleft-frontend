@@ -1,3 +1,4 @@
+import { NearbySort } from './compatibility';
 import { Plan } from './published-plan';
 
 /** Search for nearby plans (HU-004); the same filters as the plans service. */
@@ -36,6 +37,18 @@ export const nearbyParams = (query: NearbyQuery): Record<string, string | number
   withinHours: query.withinHours,
   ...(query.activities.length ? { activity: query.activities } : {}),
   ...(query.categories?.length ? { category: query.categories } : {}),
+});
+
+/**
+ * The parameters of the list of nearby plans in the order asked for (HU-031). Ordering by distance is what the service
+ * does by default, so it is not sent: a service that does not know the order answers the same as before.
+ */
+export const nearbyListParams = (
+  query: NearbyQuery,
+  sort: NearbySort,
+): Record<string, string | number | string[]> => ({
+  ...nearbyParams(query),
+  ...(sort === 'COMPATIBILITY' ? { sort } : {}),
 });
 
 export const toQueryString = (params: Record<string, string | number | string[]>): string =>
