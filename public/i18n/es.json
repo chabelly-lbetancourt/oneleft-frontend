@@ -26,7 +26,8 @@
     "feed": "OneLeft · Actividad de tu red",
     "blocked": "OneLeft · Personas bloqueadas",
     "account": "OneLeft · Mis datos",
-    "privacy": "OneLeft · Privacidad"
+    "privacy": "OneLeft · Privacidad",
+    "trusted": "OneLeft · Plan compartido"
   },
   "tabs": {
     "label": "Navegación principal",
@@ -549,6 +550,58 @@
       "tooBig": "La foto pesa demasiado. Prueba con otra."
     }
   },
+  "trusted": {
+    "title": "Contacto de confianza",
+    "hint": "Crea un enlace para que alguien de tu confianza sepa dónde, cuándo y con quién has quedado. No necesita cuenta en OneLeft.",
+    "sees": "Quien abra el enlace verá el plan, la hora de inicio y de fin, el punto de encuentro exacto, quién organiza y que lo compartes tú. Nada más del grupo ni del chat.",
+    "once": "La dirección del enlace solo se muestra una vez, al crearlo: OneLeft no la guarda.",
+    "expires": "Deja de funcionar cuando el plan termina o si sales de él, y puedes revocarlo antes.",
+    "create": "Crear enlace y compartir",
+    "limit": "Tienes {{max}} enlaces en vigor, el máximo. Revoca uno para crear otro.",
+    "createdTitle": "Tu enlace está listo",
+    "onceNow": "Solo lo verás esta vez. Compártelo o cópialo ahora; si lo pierdes, revócalo y crea otro.",
+    "linkLabel": "Dirección del enlace",
+    "share": "Compartir",
+    "copy": "Copiar enlace",
+    "done": "Hecho",
+    "copied": "Enlace copiado: pégalo en un mensaje para tu contacto.",
+    "copyFailed": "No se ha podido copiar el enlace. Selecciónalo y cópialo a mano.",
+    "shareText": "Te comparto mi plan «{{title}}» para que sepas dónde, cuándo y con quién he quedado.",
+    "loading": "Cargando tus enlaces…",
+    "listTitle": "Tus enlaces en vigor",
+    "link": "Enlace {{number}}",
+    "linkDates": "Creado el {{created}} · caduca el {{expires}}",
+    "revoke": "Revocar",
+    "revokeLabel": "Revocar el enlace {{number}}",
+    "revokeConfirm": "¿Revocar este enlace? Quien lo tenga dejará de ver el plan.",
+    "revokeYes": "Sí, revocar",
+    "cancel": "Cancelar",
+    "revoked": "Enlace revocado: ya no muestra nada.",
+    "page": {
+      "loading": "Cargando el plan…",
+      "heading": "Plan compartido contigo",
+      "intro": "{{name}} te ha compartido este plan para que sepas dónde y cuándo ha quedado.",
+      "status": "Estado",
+      "statuses": {
+        "OPEN": "Previsto",
+        "FULL": "Previsto",
+        "IN_PROGRESS": "En curso",
+        "FINISHED": "Terminado",
+        "CANCELLED": "Cancelado: el plan no se hace"
+      },
+      "starts": "Empieza",
+      "ends": "Termina",
+      "place": "Punto de encuentro",
+      "organizer": "Organiza",
+      "sharedBy": "Lo comparte",
+      "validUntil": "Este enlace funciona hasta el {{date}}.",
+      "readOnly": "Es de solo lectura: no muestra a nadie más del plan y no necesitas cuenta.",
+      "unavailable": "Este enlace ya no está disponible",
+      "unavailableHint": "Si lo necesitas, pide a quien te lo envió que te mande uno nuevo.",
+      "loadError": "No se ha podido cargar el plan. Inténtalo de nuevo en un momento.",
+      "retry": "Reintentar"
+    }
+  },
   "publish": {
     "title": "Publicar un plan",
     "what": "¿Qué plan es?",
@@ -847,7 +900,14 @@
       "birthDateLocked": "Ya no puedes cambiar tu fecha de nacimiento",
       "birthDate": "La fecha de nacimiento no es válida"
     },
-    "demographicsFailed": "No se han podido guardar los datos"
+    "demographicsFailed": "No se han podido guardar los datos",
+    "trustedLinkFailed": "No se ha podido crear el enlace. Inténtalo de nuevo.",
+    "trustedLinkRevokeFailed": "No se ha podido revocar el enlace. Inténtalo de nuevo.",
+    "trustedLink": {
+      "planOver": "El plan ya ha terminado o se ha cancelado: no se pueden crear enlaces.",
+      "limit": "Ya tienes 5 enlaces en vigor para este plan. Revoca uno para crear otro.",
+      "notFound": "Este enlace ya no está disponible"
+    }
   },
   "nearby": {
     "title": "Planes cerca",

@@ -69,6 +69,7 @@ los imports con `../` dentro de `src/app`.
 | `/profile` | Mi perfil (HU-002) | Obligatoria |
 | `/plans/new` | Publicar un plan (HU-003) | Obligatoria |
 | `/plans/:id` | Detalle de un plan | Obligatoria |
+| `/trusted/:token` | Plan compartido con un contacto de confianza (HU-034): solo lectura, sin indexar y sin `Referer` | No |
 
 - **PrimeNG** aporta los componentes (botones, etiquetas, avatares, tablas, formularios) con un tema propio
   basado en Aura y el naranja de marca ([`core/theme/oneleft-preset.ts`](src/app/core/theme/oneleft-preset.ts)).
@@ -109,6 +110,9 @@ origen.
 - **Rutas de la app:** cualquier ruta que no sea un fichero (`/plans/…`, `/profile`) abre la app.
 - **Caché:** de un año para los ficheros con *hash*; sin caché para `index.html`, las traducciones y el
   *service worker* de los avisos, para que una versión nueva llegue a todos a la vez.
+- **Enlaces de confianza (HU-034):** `/trusted/…` lleva un secreto en la ruta, así que nginx no lo escribe en su
+  registro de accesos y responde con `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex, nofollow` y
+  `Cache-Control: no-store`.
 - **Cabeceras y salud:** cabeceras de seguridad y `/healthz` para las comprobaciones de salud.
 
 El `Dockerfile` compila la web en una primera etapa y nginx la sirve en la segunda. `CONFIGURATION` elige la

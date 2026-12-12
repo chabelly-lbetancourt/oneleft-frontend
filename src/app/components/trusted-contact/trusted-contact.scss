@@ -1,0 +1,122 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+.trusted-contact {
+  @include stack(space(3));
+}
+
+.trusted-contact__title {
+  @include text(base);
+  @include weight(semibold);
+  @include row(space(2));
+}
+
+// What the contact sees and how long the link lasts, as a short list
+.trusted-contact__facts {
+  @include stack(space(1));
+  padding-left: space(5);
+  list-style: disc;
+}
+
+// The link just created: the only time its address is on the screen
+.trusted-created {
+  @include stack(space(3));
+  @include radius(md);
+  @include focus-ring;
+  @include enter(ol-scale-in, 0ms, var(--ol-duration-base));
+  padding: space(4);
+  border: 1px solid var(--ol-border-strong);
+  background-color: var(--ol-surface);
+}
+
+.trusted-created__title {
+  @include weight(semibold);
+}
+
+.trusted-created__once {
+  @include text(sm);
+  @include weight(semibold);
+  color: var(--ol-danger-text);
+}
+
+// A long address without spaces: it wraps anywhere and one tap selects all of it
+.trusted-created__url {
+  @include text(sm);
+  @include radius(sm);
+  padding: space(2) space(3);
+  border: 1px dashed var(--ol-border-strong);
+  background-color: var(--ol-surface-muted);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.trusted-created__actions,
+.trusted-link__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space(2);
+}
+
+// The live region is always there so that its text is announced; empty, it takes no room (and no gap)
+.trusted-contact__status {
+  @include focus-ring;
+
+  &:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.trusted-contact__outcome {
+  @include text(sm);
+  @include weight(semibold);
+  margin: 0;
+}
+
+.trusted-contact__outcome--error {
+  color: var(--ol-danger-text);
+}
+
+.trusted-contact__list-title {
+  @include text(sm);
+  @include weight(semibold);
+}
+
+.trusted-links {
+  @include stack(space(2));
+}
+
+.trusted-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: space(2);
+}
+
+.trusted-link__text {
+  @include stack(0);
+  min-width: 0;
+}
+
+.trusted-link__name {
+  @include text(sm);
+  @include weight(semibold);
+}
+
+.trusted-link__confirm {
+  @include focus-ring;
+  flex-basis: 100%;
+}
+
+.trusted-link__question {
+  @include text(sm);
+  flex-basis: 100%;
+}

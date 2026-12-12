@@ -24,6 +24,7 @@ import { ApiErrorMessage, apiErrorMessage } from '@core/i18n/api-error';
 import { Language } from '@core/i18n/language';
 import { NativePlatform } from '@core/platform';
 import { UserEvents } from '@core/realtime/user-events';
+import { osmMapUrl } from '@shared/geo/directions';
 import { activityKey, activityOf } from '@shared/model/activities';
 import { audienceParts, fits, isEveryone } from '@shared/model/audience';
 import { ageOf, Demographics } from '@shared/model/demographics';
@@ -39,6 +40,7 @@ import { PlanCheckIn } from '@components/plan-check-in/plan-check-in';
 import { PlanRoute } from '@components/plan-route/plan-route';
 import { ReportForm } from '@components/report-form/report-form';
 import { StoryShare } from '@components/story-share/story-share';
+import { TrustedContact } from '@components/trusted-contact/trusted-contact';
 import { ReputationBadge } from '@components/reputation-badge/reputation-badge';
 import { SpotSlots } from '@components/spot-slots/spot-slots';
 import { PageLayout } from '@layout/page-layout/page-layout';
@@ -92,6 +94,7 @@ const ENDED: Plan['status'][] = ['IN_PROGRESS', 'FINISHED', 'CANCELLED'];
     StoryShare,
     Tag,
     TranslocoPipe,
+    TrustedContact,
   ],
   templateUrl: './plan-detail.html',
   styleUrl: './plan-detail.scss',
@@ -251,6 +254,14 @@ export class PlanDetail {
   protected readonly withMemories = computed(
     () => this.plan()?.status === 'FINISHED' && this.inChat(),
   );
+  /**
+   * A link for a trusted contact (HU-034): for the organizer and whoever joined, until the plan finishes (also while it
+   * is in progress, which is when it matters most)
+   */
+  protected readonly withTrustedContact = computed(() => {
+    const status = this.plan()?.status;
+    return this.inChat() && status !== 'FINISHED' && status !== 'CANCELLED';
+  });
   /** Browsers without the native share sheet copy the link instead */
   protected readonly copied = signal(false);
   protected readonly spotsKey = spotsKey;
@@ -299,9 +310,7 @@ export class PlanDetail {
   });
   protected readonly mapUrl = computed(() => {
     const point = this.plan()?.meetingPoint;
-    return point
-      ? `https://www.openstreetmap.org/?mlat=${point.latitude}&mlon=${point.longitude}#map=17/${point.latitude}/${point.longitude}`
-      : '';
+    return point ? osmMapUrl(point) : '';
   });
   /** Same rules as the service: the button only appears when joining can work. */
   protected readonly relation = computed<Relation | null>(() => {

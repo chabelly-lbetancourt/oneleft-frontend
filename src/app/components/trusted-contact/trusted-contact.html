@@ -1,0 +1,155 @@
+@if (state() !== 'hidden') {
+  <section class="trusted-contact panel-muted" aria-labelledby="trusted-contact-title">
+    <h2 id="trusted-contact-title" class="trusted-contact__title">
+      <i class="pi pi-shield" aria-hidden="true"></i>
+      {{ 'trusted.title' | transloco }}
+    </h2>
+    <p class="hint">{{ 'trusted.hint' | transloco }}</p>
+    <ul class="trusted-contact__facts hint">
+      <li>{{ 'trusted.sees' | transloco }}</li>
+      <li>{{ 'trusted.once' | transloco }}</li>
+      <li>{{ 'trusted.expires' | transloco }}</li>
+    </ul>
+
+    @if (createdUrl(); as url) {
+      <div
+        class="trusted-created"
+        tabindex="-1"
+        role="group"
+        aria-labelledby="trusted-created-title"
+      >
+        <p class="trusted-created__title" id="trusted-created-title">
+          {{ 'trusted.createdTitle' | transloco }}
+        </p>
+        <p class="trusted-created__once">
+          <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+          {{ 'trusted.onceNow' | transloco }}
+        </p>
+        <p class="trusted-created__url">
+          <span class="sr-only">{{ 'trusted.linkLabel' | transloco }}: </span>{{ url }}
+        </p>
+        <div class="trusted-created__actions">
+          @if (canShare) {
+            <p-button
+              class="trusted-share"
+              [label]="'trusted.share' | transloco"
+              icon="pi pi-share-alt"
+              [rounded]="true"
+              (onClick)="share()"
+            />
+          }
+          <p-button
+            class="trusted-copy"
+            [label]="'trusted.copy' | transloco"
+            icon="pi pi-copy"
+            [rounded]="true"
+            [outlined]="canShare"
+            [severity]="canShare ? 'secondary' : 'primary'"
+            (onClick)="copy()"
+          />
+          <p-button
+            class="trusted-done"
+            [label]="'trusted.done' | transloco"
+            [text]="true"
+            severity="secondary"
+            (onClick)="done()"
+          />
+        </div>
+      </div>
+    } @else if (state() === 'ready') {
+      <p-button
+        class="trusted-contact__create"
+        [label]="'trusted.create' | transloco"
+        icon="pi pi-link"
+        [outlined]="true"
+        severity="secondary"
+        styleClass="button--block"
+        [loading]="creating()"
+        [disabled]="atLimit()"
+        (onClick)="create()"
+      />
+      @if (atLimit()) {
+        <p class="trusted-contact__limit hint">{{ 'trusted.limit' | transloco: { max } }}</p>
+      }
+    }
+
+    <!-- Always in the page, so that what is written in it is announced -->
+    <div class="trusted-contact__status" role="status" aria-live="polite" tabindex="-1">
+      @if (outcome(); as said) {
+        <p
+          class="trusted-contact__outcome"
+          [class.trusted-contact__outcome--error]="said.severity === 'error'"
+        >
+          <i
+            class="pi"
+            [class.pi-check-circle]="said.severity === 'success'"
+            [class.pi-exclamation-circle]="said.severity === 'error'"
+            aria-hidden="true"
+          ></i>
+          {{ said.key | transloco: said.params }}
+        </p>
+      }
+    </div>
+
+    @if (state() === 'loading') {
+      <p class="hint" role="status">{{ 'trusted.loading' | transloco }}</p>
+    } @else if (links().length) {
+      <h3 class="trusted-contact__list-title">{{ 'trusted.listTitle' | transloco }}</h3>
+      <ul class="trusted-links">
+        @for (link of links(); track link.id) {
+          <li class="trusted-link">
+            <p class="trusted-link__text">
+              <span class="trusted-link__name">{{
+                'trusted.link' | transloco: { number: link.number }
+              }}</span>
+              <span class="hint">{{
+                'trusted.linkDates' | transloco: { created: link.created, expires: link.expires }
+              }}</span>
+            </p>
+            @if (confirming() === link.id) {
+              <div
+                class="trusted-link__confirm"
+                tabindex="-1"
+                role="group"
+                [attr.aria-label]="'trusted.revokeLabel' | transloco: { number: link.number }"
+                [attr.data-confirm-for]="link.id"
+              >
+                <p class="trusted-link__question">{{ 'trusted.revokeConfirm' | transloco }}</p>
+                <p-button
+                  class="revoke-yes"
+                  [label]="'trusted.revokeYes' | transloco"
+                  severity="danger"
+                  size="small"
+                  [rounded]="true"
+                  [loading]="revoking() === link.id"
+                  (onClick)="revoke(link.id)"
+                />
+                <p-button
+                  class="revoke-keep"
+                  [label]="'trusted.cancel' | transloco"
+                  [text]="true"
+                  severity="secondary"
+                  size="small"
+                  [disabled]="revoking() === link.id"
+                  (onClick)="keep(link.id)"
+                />
+              </div>
+            } @else {
+              <p-button
+                class="trusted-link__revoke"
+                [attr.data-revoke-for]="link.id"
+                [label]="'trusted.revoke' | transloco"
+                [ariaLabel]="'trusted.revokeLabel' | transloco: { number: link.number }"
+                icon="pi pi-ban"
+                [text]="true"
+                severity="danger"
+                size="small"
+                (onClick)="askRevoke(link.id)"
+              />
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

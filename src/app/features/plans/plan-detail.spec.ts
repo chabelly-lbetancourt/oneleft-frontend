@@ -9,6 +9,7 @@ import { PhotosApi } from '@core/api/photos-api';
 import { SocialApi } from '@core/api/social-api';
 import { PlansApi } from '@core/api/plans-api';
 import { MemoriesApi } from '@core/api/memories-api';
+import { TrustedLinksApi } from '@core/api/trusted-links-api';
 import { ReputationApi } from '@core/api/reputation-api';
 import { PersonPhoto } from '@shared/model/photo';
 import { HiddenPlan } from '@shared/model/social';
@@ -104,6 +105,9 @@ describe('PlanDetail', () => {
     page: vi.fn((): Observable<unknown> => of({ items: [], page: 0, size: 20, total: 0 })),
   };
 
+  /** No links for a trusted contact unless a test says otherwise (HU-034) */
+  const trustedLinksApi = { mine: vi.fn((): Observable<unknown> => of([])) };
+
   const create = async (plan: unknown, published?: string, me = 'me') => {
     api.plan.mockReturnValue(plan instanceof Error ? throwError(() => plan) : of(plan));
     session.signIn('Me', me);
@@ -137,6 +141,7 @@ describe('PlanDetail', () => {
         { provide: SocialApi, useValue: socialApi },
         { provide: ReputationApi, useValue: reputationApi },
         { provide: MemoriesApi, useValue: memoriesApi },
+        { provide: TrustedLinksApi, useValue: trustedLinksApi },
         { provide: Session, useValue: session },
         {
           provide: UserEvents,
@@ -274,6 +279,7 @@ describe('PlanDetail', () => {
         { provide: SocialApi, useValue: socialApi },
         { provide: ReputationApi, useValue: reputationApi },
         { provide: MemoriesApi, useValue: memoriesApi },
+        { provide: TrustedLinksApi, useValue: trustedLinksApi },
         { provide: Session, useValue: session },
         {
           provide: UserEvents,
@@ -302,6 +308,7 @@ describe('PlanDetail', () => {
         { provide: SocialApi, useValue: socialApi },
         { provide: ReputationApi, useValue: reputationApi },
         { provide: MemoriesApi, useValue: memoriesApi },
+        { provide: TrustedLinksApi, useValue: trustedLinksApi },
         { provide: Session, useValue: session },
         {
           provide: UserEvents,
@@ -1208,5 +1215,45 @@ describe('PlanDetail', () => {
       'Ahora mismo no se pueden ver los recuerdos',
     );
     expect(element().querySelector('.plan-card')).not.toBeNull();
+  });
+
+  it('should offer a link for a trusted contact to who goes to a plan that has not finished (HU-034)', async () => {
+    const going = { ...PLAN, participants: [LUCIA] };
+    await create(going, undefined, PLAN.organizerId);
+    expect(trustedLinksApi.mine).toHaveBeenCalledWith('plan-1');
+    expect(element().querySelector('app-trusted-contact')?.textContent).toContain(
+      'Contacto de confianza',
+    );
+
+    await create(going, undefined, LUCIA.userId);
+    expect(element().querySelector('app-trusted-contact .trusted-contact')).not.toBeNull();
+
+    // Also while the plan is going on, which is when it matters most
+    const started = new Date(Date.now() - 3600_000).toISOString();
+    await create({ ...going, startsAt: started, status: 'IN_PROGRESS' }, undefined, LUCIA.userId);
+    expect(element().querySelector('app-trusted-contact')).not.toBeNull();
+  });
+
+  it('should not offer the link to who does not go to the plan, nor once it is over (HU-034)', async () => {
+    const going = { ...PLAN, participants: [LUCIA], waitlist: [{ ...LUCIA, userId: 'waiting' }] };
+    for (const me of ['someone-else', 'waiting']) {
+      await create(going, undefined, me);
+      expect(element().querySelector('app-trusted-contact')).toBeNull();
+    }
+    for (const status of ['FINISHED', 'CANCELLED']) {
+      await create({ ...going, status }, undefined, PLAN.organizerId);
+      expect(element().querySelector('app-trusted-contact')).toBeNull();
+    }
+  });
+
+  it('should keep the plan as it is when the links cannot be read (HU-034)', async () => {
+    // A service without the links yet: no section, and the rest of the plan stays
+    trustedLinksApi.mine.mockReturnValueOnce(
+      throwError(() => new HttpErrorResponse({ status: 404 })),
+    );
+    await create(PLAN, undefined, PLAN.organizerId);
+    expect(element().querySelector('.trusted-contact')).toBeNull();
+    expect(element().querySelector('.plan-card')).not.toBeNull();
+    expect(element().querySelector('.cancel-plan')).not.toBeNull();
   });
 });

@@ -1,0 +1,107 @@
+<app-auth-layout>
+  <div class="trusted-page">
+    @switch (state()) {
+      @case ('loading') {
+        <div role="status">
+          <span class="sr-only">{{ 'trusted.page.loading' | transloco }}</span>
+          <app-card-skeleton media="block" [lines]="4" />
+        </div>
+      }
+      @case ('unavailable') {
+        <section class="trusted-unavailable alert alert--blocking" role="alert">
+          <h1 class="trusted-unavailable__title">{{ 'trusted.page.unavailable' | transloco }}</h1>
+          <p class="trusted-unavailable__hint">{{ 'trusted.page.unavailableHint' | transloco }}</p>
+        </section>
+      }
+      @case ('error') {
+        <section class="trusted-error alert alert--error" role="alert">
+          <p>{{ 'trusted.page.loadError' | transloco }}</p>
+          <p-button
+            class="trusted-retry"
+            [label]="'trusted.page.retry' | transloco"
+            icon="pi pi-refresh"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            (onClick)="retry()"
+          />
+        </section>
+      }
+      @case ('ready') {
+        @if (view(); as shared) {
+          <header class="trusted-intro">
+            <h1 class="trusted-intro__title">{{ 'trusted.page.heading' | transloco }}</h1>
+            <p class="trusted-intro__text">
+              {{ 'trusted.page.intro' | transloco: { name: shared.sharedBy } }}
+            </p>
+          </header>
+
+          <section class="trusted-card" aria-labelledby="trusted-plan-title">
+            <div class="trusted-card__head">
+              <app-icon-tile [icon]="shared.icon" [tone]="shared.tone" size="lg" />
+              <div class="trusted-card__what">
+                <p class="trusted-card__activity">
+                  {{ shared.activityOther || (shared.activityKey | transloco) }}
+                </p>
+                <h2 class="trusted-card__title" id="trusted-plan-title">{{ shared.title }}</h2>
+              </div>
+            </div>
+            <div class="trusted-card__body">
+              <p
+                class="trusted-status"
+                [class.trusted-status--cancelled]="shared.cancelled"
+                [attr.data-status]="shared.status"
+              >
+                <i
+                  class="pi"
+                  [class.pi-info-circle]="!shared.cancelled"
+                  [class.pi-times-circle]="shared.cancelled"
+                  aria-hidden="true"
+                ></i>
+                <span>
+                  <span class="trusted-status__label"
+                    >{{ 'trusted.page.status' | transloco }}:</span
+                  >
+                  {{ 'trusted.page.statuses.' + shared.status | transloco }}
+                </span>
+              </p>
+
+              <dl class="trusted-facts">
+                <dt>{{ 'trusted.page.starts' | transloco }}</dt>
+                <dd class="trusted-starts">{{ shared.starts }}</dd>
+                <dt>{{ 'trusted.page.ends' | transloco }}</dt>
+                <dd class="trusted-ends">{{ shared.ends }}</dd>
+                <dt>{{ 'trusted.page.place' | transloco }}</dt>
+                <dd class="trusted-place">
+                  {{ shared.meetingPoint.name }} ·
+                  <!-- Another site: it must not learn the address of this page, which is the secret -->
+                  <a
+                    class="link-strong"
+                    [href]="shared.mapUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    referrerpolicy="no-referrer"
+                    >{{ 'plan.viewOnMap' | transloco }}</a
+                  >
+                </dd>
+                <dt>{{ 'trusted.page.organizer' | transloco }}</dt>
+                <dd class="trusted-organizer">{{ shared.organizerName }}</dd>
+                <dt>{{ 'trusted.page.sharedBy' | transloco }}</dt>
+                <dd class="trusted-shared-by">{{ shared.sharedBy }}</dd>
+              </dl>
+            </div>
+          </section>
+
+          <p class="trusted-valid hint">
+            <i class="pi pi-clock icon-xs" aria-hidden="true"></i>
+            {{ 'trusted.page.validUntil' | transloco: { date: shared.expires } }}
+          </p>
+          <p class="trusted-read-only hint">
+            <i class="pi pi-lock icon-xs" aria-hidden="true"></i>
+            {{ 'trusted.page.readOnly' | transloco }}
+          </p>
+        }
+      }
+    }
+  </div>
+</app-auth-layout>
