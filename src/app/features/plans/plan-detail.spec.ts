@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
@@ -29,6 +30,7 @@ import {
 import { UsersApi } from '@core/api/users-api';
 import { PlanDetail } from './plan-detail';
 import { NativePlatform } from '@core/platform';
+import { DevicePush } from '@core/push/device-push';
 
 const PLAN: Plan = {
   id: 'plan-1',
@@ -239,6 +241,63 @@ describe('PlanDetail', () => {
     expect(element().querySelector('.join-button')).toBeNull();
     expect(element().querySelector('.joined-message')?.textContent).toContain('¡Estás dentro!');
     expect(element().querySelector('.participant')?.textContent).toContain('(tú)');
+    // The web keeps its Web Push option in the notice settings: nothing to ask here
+    expect(element().querySelector('app-device-push-prompt')).toBeNull();
+  });
+
+  describe('in the Android app (frontend#55)', () => {
+    const devicePush = {
+      undecided: signal(true),
+      refresh: vi.fn(async () => 'off'),
+      enable: vi.fn(async () => 'on'),
+      decline: vi.fn(),
+    };
+    const prompt = () => element().querySelector('app-device-push-prompt');
+
+    beforeEach(() => {
+      devicePush.undecided.set(true);
+      TestBed.overrideProvider(DevicePush, { useValue: devicePush });
+      vi.spyOn(TestBed.inject(NativePlatform), 'isNative').mockReturnValue(true);
+    });
+
+    it('should offer the notices with the app closed right after publishing', async () => {
+      await create(PLAN, '1');
+      expect(prompt()?.textContent).toContain('¿Te avisamos aunque cierres OneLeft?');
+      expect(devicePush.refresh).toHaveBeenCalled();
+    });
+
+    it('should not offer them when just opening a plan', async () => {
+      await create(PLAN);
+      expect(prompt()).toBeNull();
+    });
+
+    it('should offer them after joining the plan', async () => {
+      await create(PLAN);
+      api.join.mockReturnValue(
+        of({ ...PLAN, participants: [{ ...LUCIA, userId: 'me', name: 'Me' }] }),
+      );
+      element().querySelector<HTMLButtonElement>('.join-button button')!.click();
+      await render();
+      expect(prompt()).not.toBeNull();
+    });
+
+    it('should offer them after joining the waiting list, where a spot may come', async () => {
+      const full = {
+        ...PLAN,
+        spots: 1,
+        occupied: 1,
+        freeSpots: 0,
+        status: 'FULL',
+        participants: [LUCIA],
+      };
+      await create(full);
+      api.joinWaitlist.mockReturnValue(
+        of({ ...full, waitlist: [{ userId: 'me', name: 'Me', joinedAt: '' }] }),
+      );
+      element().querySelector<HTMLButtonElement>('.waitlist-join button')!.click();
+      await render();
+      expect(prompt()).not.toBeNull();
+    });
   });
 
   it('should explain why joining failed and show the current state', async () => {

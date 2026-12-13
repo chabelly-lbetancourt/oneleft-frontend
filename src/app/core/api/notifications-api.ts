@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, of } from 'rxjs';
 import { environment } from '@env/environment';
 import {
+  DeviceTokenRequest,
   NotificationPreferences,
   PushSubscriptionRequest,
   SavedAlert,
@@ -53,5 +54,15 @@ export class NotificationsApi {
 
   unsubscribe(endpoint: string): Observable<void> {
     return this.http.delete<void>(`${this.base}/push/subscriptions`, { params: { endpoint } });
+  }
+
+  /** Registers (again) the Firebase token of this Android device for the signed-in person (frontend#55). */
+  registerDevice(device: DeviceTokenRequest): Observable<void> {
+    return this.http.put<void>(`${this.base}/push/devices`, device);
+  }
+
+  /** The device stops getting the notices of the signed-in person; a token of someone else is left alone. */
+  forgetDevice(token: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/push/devices`, { params: { token } });
   }
 }

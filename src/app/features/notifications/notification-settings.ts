@@ -5,6 +5,7 @@ import {
   DestroyRef,
   inject,
   OnInit,
+  Signal,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -20,19 +21,49 @@ import { NotificationsApi } from '@core/api/notifications-api';
 import { UsersApi } from '@core/api/users-api';
 import { ApproximateLocation, LocationError } from '@core/geo/approximate-location';
 import { apiErrorMessage } from '@core/i18n/api-error';
-import { WebPush } from '@core/push/web-push';
+import { NativePlatform } from '@core/platform';
+import { DevicePush } from '@core/push/device-push';
+import { PushState, WebPush } from '@core/push/web-push';
 import { activityKey, INTEREST_ACTIVITIES } from '@shared/model/activities';
 import { MAX_PER_DAY, NotificationPreferences, RADIUS_OPTIONS } from '@shared/model/notifications';
 import { Zone } from '@shared/model/profile';
 import { CardSkeleton } from '@components/card-skeleton/card-skeleton';
 import { PageLayout } from '@layout/page-layout/page-layout';
 
+/** The option of system notifications: Web Push in the browser, Firebase in the Android app (frontend#55). */
+interface PushOption {
+  readonly state: Signal<PushState>;
+  refresh(): Promise<PushState>;
+  enable(): Promise<PushState>;
+  disable(): Promise<PushState>;
+}
+
+/** Translation keys of that option in each place; the state key ends with the state. */
+const PUSH_TEXTS = {
+  web: {
+    title: 'notifications.push',
+    why: null,
+    state: 'notifications.pushState.',
+    enable: 'notifications.pushEnable',
+    disable: 'notifications.pushDisable',
+    failed: 'errors.pushFailed',
+  },
+  device: {
+    title: 'notifications.devicePush.title',
+    why: 'notifications.devicePush.why',
+    state: 'notifications.devicePush.state.',
+    enable: 'notifications.devicePush.enable',
+    disable: 'notifications.devicePush.disable',
+    failed: 'errors.devicePushFailed',
+  },
+} as const;
+
 /** "23:00:00" (API) → "23:00" (time input). */
 const hhmm = (time: string | undefined, fallback: string): string => time?.slice(0, 5) ?? fallback;
 
 /**
  * Notices of nearby plans (HU-006): whether to get them, around which zone, for which activities, when not, how many
- * a day at most, and whether this browser shows them as system notifications (Web Push).
+ * a day at most, and whether this browser (Web Push) or the Android app (Firebase) shows them as system notifications.
  */
 @Component({
   selector: 'app-notification-settings',
@@ -59,7 +90,9 @@ export class NotificationSettings implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly push = inject(WebPush);
+  private readonly native = inject(NativePlatform).isNative();
+  protected readonly push: PushOption = this.native ? inject(DevicePush) : inject(WebPush);
+  protected readonly pushTexts = this.native ? PUSH_TEXTS.device : PUSH_TEXTS.web;
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal(false);
@@ -209,7 +242,7 @@ export class NotificationSettings implements OnInit {
     try {
       await (this.push.state() === 'on' ? this.push.disable() : this.push.enable());
     } catch {
-      this.status.set({ severity: 'error', key: 'errors.pushFailed' });
+      this.status.set({ severity: 'error', key: this.pushTexts.failed });
     } finally {
       this.pushBusy.set(false);
     }

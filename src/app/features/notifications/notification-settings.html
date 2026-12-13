@@ -156,17 +156,17 @@
     </a>
 
     <section class="push-card form-section">
-      <h2 class="section-title">{{ 'notifications.push' | transloco }}</h2>
+      <h2 class="section-title">{{ pushTexts.title | transloco }}</h2>
+      @if (pushTexts.why; as why) {
+        <p class="push-why hint">{{ why | transloco }}</p>
+      }
       <p class="push-state hint">
-        {{ 'notifications.pushState.' + push.state() | transloco }}
+        {{ pushTexts.state + push.state() | transloco }}
       </p>
       @if (push.state() === 'on' || push.state() === 'off') {
         <p-button
           class="push-button"
-          [label]="
-            (push.state() === 'on' ? 'notifications.pushDisable' : 'notifications.pushEnable')
-              | transloco
-          "
+          [label]="(push.state() === 'on' ? pushTexts.disable : pushTexts.enable) | transloco"
           [icon]="push.state() === 'on' ? 'pi pi-bell-slash' : 'pi pi-bell'"
           [severity]="push.state() === 'on' ? 'secondary' : 'primary'"
           [outlined]="push.state() === 'on'"

@@ -5,6 +5,7 @@ import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { of, Subject } from 'rxjs';
 import { Language } from '@core/i18n/language';
 import { NativePlatform } from '@core/platform';
+import { DevicePush } from '@core/push/device-push';
 import { Session } from './session';
 
 describe('Session', () => {
@@ -21,6 +22,10 @@ describe('Session', () => {
     getAccessToken: vi.fn(() => of('token-1')),
   };
   const platform = { isNative: vi.fn(() => false), openBrowser: vi.fn() };
+  const devicePush = {
+    resume: vi.fn(() => Promise.resolve()),
+    forget: vi.fn(() => Promise.resolve()),
+  };
   const routerEvents = new Subject<unknown>();
   const router = { events: routerEvents, navigateByUrl: vi.fn(() => Promise.resolve(true)) };
   const navigationEnd = () => routerEvents.next(new NavigationEnd(1, '/', '/'));
@@ -37,6 +42,7 @@ describe('Session', () => {
         { provide: Language, useValue: { current: signal('en') } },
         { provide: NativePlatform, useValue: platform },
         { provide: Router, useValue: router },
+        { provide: DevicePush, useValue: devicePush },
       ],
     });
     session = TestBed.inject(Session);
@@ -123,7 +129,7 @@ describe('Session', () => {
     getItem.mockRestore();
   });
 
-  it('should open the Keycloak pages in the system browser inside the Android app', () => {
+  it('should open the Keycloak pages in the system browser inside the Android app', async () => {
     platform.isNative.mockReturnValue(true);
     session.login();
     const options = oidc.authorize.mock.calls.at(-1)![1] as { urlHandler: (url: string) => void };
@@ -137,7 +143,7 @@ describe('Session', () => {
       customParams: { kc_idp_hint: 'google', ui_locales: 'en' },
       urlHandler: expect.any(Function),
     });
-    session.logout();
+    await session.logout();
     expect(oidc.logoffAndRevokeTokens).toHaveBeenLastCalledWith(undefined, {
       urlHandler: expect.any(Function),
     });
@@ -148,8 +154,32 @@ describe('Session', () => {
     await expect(session.accessToken()).resolves.toBe('token-1');
   });
 
-  it('should log out revoking the tokens', () => {
-    session.logout();
+  it('should log out revoking the tokens', async () => {
+    await session.logout();
     expect(oidc.logoffAndRevokeTokens).toHaveBeenCalledWith(undefined, {});
+  });
+
+  it('should forget the device before revoking the tokens, while they still work', async () => {
+    let revokedFirst = false;
+    devicePush.forget.mockImplementationOnce(async () => {
+      revokedFirst = oidc.logoffAndRevokeTokens.mock.calls.length > 0;
+    });
+    await session.logout();
+    expect(devicePush.forget).toHaveBeenCalled();
+    expect(revokedFirst).toBe(false);
+    expect(oidc.logoffAndRevokeTokens).toHaveBeenCalled();
+  });
+
+  it('should register the device again after every sign-in', () => {
+    TestBed.tick();
+    expect(devicePush.resume).not.toHaveBeenCalled();
+    authenticated.set({ isAuthenticated: true, allConfigsAuthenticated: [] });
+    TestBed.tick();
+    expect(devicePush.resume).toHaveBeenCalledTimes(1);
+    authenticated.set({ isAuthenticated: false, allConfigsAuthenticated: [] });
+    TestBed.tick();
+    authenticated.set({ isAuthenticated: true, allConfigsAuthenticated: [] });
+    TestBed.tick();
+    expect(devicePush.resume).toHaveBeenCalledTimes(2);
   });
 });

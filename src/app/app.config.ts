@@ -29,6 +29,7 @@ import { DEFAULT_LANGUAGE, Language, LANGUAGES } from '@core/i18n/language';
 import { TranslatedTitleStrategy } from '@core/i18n/translated-title-strategy';
 import { TranslocoHttpLoader } from '@core/i18n/transloco-loader';
 import { isNativeApp } from '@core/platform';
+import { DevicePush } from '@core/push/device-push';
 import { primeUiLicense } from '@core/primeui-license';
 import { OneLeftPreset } from '@core/theme/oneleft-preset';
 import { Theme } from '@core/theme/theme';
@@ -49,6 +50,8 @@ export const appConfig: ApplicationConfig = {
       ? [{ provide: AbstractSecurityStorage, useClass: DefaultLocalStorageService }]
       : []),
     provideAppInitializer(() => inject(NativeAuthCallback).listen()),
+    // Android app: tapping a notice may be what opened the app, so Firebase is listened to from the start
+    provideAppInitializer(() => inject(DevicePush).listen()),
     // Adds the access token only to requests sent to the OneLeft API
     provideHttpClient(withInterceptors([authInterceptor()])),
     // Runtime translations: one bundle for the web and Android, language switchable without reloading

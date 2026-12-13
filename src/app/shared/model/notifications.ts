@@ -38,6 +38,15 @@ export interface PushSubscriptionRequest {
   language: string;
 }
 
+/**
+ * The Firebase Cloud Messaging token of the Android app (frontend#55), as the notifications service stores it. Any
+ * language other than en counts as es.
+ */
+export interface DeviceTokenRequest {
+  token: string;
+  language: string;
+}
+
 /** Days of the week as the API names them (java.time.DayOfWeek), Monday first. */
 export const DAYS = [
   'MONDAY',

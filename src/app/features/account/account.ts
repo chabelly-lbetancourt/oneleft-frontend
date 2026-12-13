@@ -100,7 +100,7 @@ export class Account {
     this.deleting.set(true);
     this.deleteError.set(null);
     this.api.deleteMyAccount().subscribe({
-      next: () => this.session.logout(),
+      next: () => void this.session.logout(),
       error: (error) => {
         this.deleting.set(false);
         this.deleteError.set(this.errorOf(error, 'errors.accountFailed'));

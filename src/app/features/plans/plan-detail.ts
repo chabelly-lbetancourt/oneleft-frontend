@@ -34,6 +34,7 @@ import { ActivityVisibility } from '@components/activity-visibility/activity-vis
 import { PlanKudosPanel } from '@components/plan-kudos/plan-kudos';
 import { PlanMemories } from '@components/plan-memories/plan-memories';
 import { CardSkeleton } from '@components/card-skeleton/card-skeleton';
+import { DevicePushPrompt } from '@components/device-push-prompt/device-push-prompt';
 import { IconTile } from '@components/icon-tile/icon-tile';
 import { PersonAvatar } from '@components/person-avatar/person-avatar';
 import { PlanCancel } from '@components/plan-cancel/plan-cancel';
@@ -83,6 +84,7 @@ const ENDED: Plan['status'][] = ['IN_PROGRESS', 'FINISHED', 'CANCELLED'];
     PlanKudosPanel,
     Button,
     CardSkeleton,
+    DevicePushPrompt,
     IconTile,
     Message,
     PageLayout,
@@ -201,6 +203,7 @@ export class PlanDetail {
   protected readonly joining = signal(false);
   protected readonly joinError = signal<ApiErrorMessage | null>(null);
   protected readonly justJoined = signal(false);
+  protected readonly justWaiting = signal(false);
   protected readonly justLeft = signal(false);
   protected readonly confirmingLeave = signal(false);
   /** The plan is mine: its organizer can cancel it until it starts */
@@ -600,7 +603,20 @@ export class PlanDetail {
   }
 
   protected joinWaitlist(): void {
-    this.change(this.api.joinWaitlist(this.id()), 'errors.waitlistFailed');
+    this.change(this.api.joinWaitlist(this.id()), 'errors.waitlistFailed', () =>
+      this.justWaiting.set(true),
+    );
+  }
+
+  /**
+   * The Android app asks for the notices with the app closed (frontend#55) when they start to matter: right after
+   * publishing (someone joins or leaves) or after joining the plan or its waiting list (you got a spot).
+   */
+  protected offerDevicePush(moment: 'published' | 'joined'): boolean {
+    if (!this.platform.isNative()) {
+      return false;
+    }
+    return moment === 'published' ? !!this.published() : this.justJoined() || this.justWaiting();
   }
 
   protected leaveWaitlist(): void {

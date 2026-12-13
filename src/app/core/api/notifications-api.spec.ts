@@ -92,4 +92,21 @@ describe('NotificationsApi', () => {
     expect(remove.request.params.get('endpoint')).toBe('https://push.example.org/1');
     remove.flush(null);
   });
+
+  it('should register and forget the Firebase token of the Android device', () => {
+    const token = 'fcm-device:APA91b_token-1.x';
+    api.registerDevice({ token, language: 'en' }).subscribe();
+    const put = http.expectOne({ method: 'PUT', url: `${base}/push/devices` });
+    expect(put.request.body).toEqual({ token, language: 'en' });
+    put.flush(null, { status: 204, statusText: 'No Content' });
+
+    api.forgetDevice(token).subscribe();
+    const remove = http.expectOne(
+      (request) => request.method === 'DELETE' && request.url === `${base}/push/devices`,
+    );
+    expect(remove.request.params.get('token')).toBe(token);
+    // A query value may keep «:» as it is (RFC 3986), and the alphabet of the tokens has no «+», «&» nor «=»
+    expect(new URL(remove.request.urlWithParams).searchParams.get('token')).toBe(token);
+    remove.flush(null, { status: 204, statusText: 'No Content' });
+  });
 });
