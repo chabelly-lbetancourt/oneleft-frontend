@@ -1,5 +1,5 @@
 import { Route } from '@playwright/test';
-import { ANA, expect, signIn, test } from './support/fixtures';
+import { ANA, API_URL, expect, KEYCLOAK_URL, signIn, test } from './support/fixtures';
 
 /**
  * A link for a trusted contact (HU-034). Whoever goes to a plan creates it from the page of the plan, sees its address
@@ -132,12 +132,24 @@ test('creates a link for a trusted contact, shows it once and revokes it', async
 
 test('a trusted contact sees the plan without an account, and one message when the link shows nothing', async ({
   openPage,
+  baseURL,
   t,
 }) => {
   const page = await openPage();
   let available = true;
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
+  page.on('websocket', (socket) => requests.push(socket.url()));
+  // The only sites the page may talk to: the app itself, the API and Keycloak of the environment of the tests.
+  // By host, not by origin: the live reload of ng serve opens ws://localhost:4200, which is the app itself
+  const allowed = new Set(
+    [baseURL, API_URL, KEYCLOAK_URL].map((address) => new URL(address!).host),
+  );
+  /** data: and blob: addresses are made in the browser: nothing goes out with them */
+  const leaves = (address: string) => {
+    const { protocol, host } = new URL(address);
+    return protocol !== 'data:' && protocol !== 'blob:' && !allowed.has(host);
+  };
   await page.route(
     (address) => address.pathname === `/api/v1/public/plans/trusted-links/${SECRET}`,
     (route) =>
@@ -181,13 +193,13 @@ test('a trusted contact sees the plan without an account, and one message when t
   await expect(card.locator('.trusted-place a')).toHaveAttribute('referrerpolicy', 'no-referrer');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   await expect(page.locator('meta[name="referrer"]')).toHaveAttribute('content', 'no-referrer');
-  // Nothing about the person is asked for, and nothing goes to another site
-  const origin = new URL(page.url()).origin;
-  const elsewhere = requests.filter(
-    (address) => !address.startsWith(origin) && !address.includes('/trusted-links/'),
+  // Nothing about the person is asked for, nothing goes to another site and the secret is not kept
+  expect(requests.length).toBeGreaterThan(0);
+  expect(requests.filter(leaves)).toEqual([]);
+  const stored = await page.evaluate(() =>
+    JSON.stringify([{ ...localStorage }, { ...sessionStorage }]),
   );
-  expect(elsewhere.filter((address) => new URL(address).pathname.startsWith('/api/'))).toEqual([]);
-  expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain(SECRET);
+  expect(stored).not.toContain(SECRET);
 
   // Expired, revoked or never there: the same single message
   available = false;

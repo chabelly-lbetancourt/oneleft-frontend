@@ -1,17 +1,21 @@
-@if (state() !== 'hidden') {
+@if (visible()) {
   <section class="trusted-contact panel-muted" aria-labelledby="trusted-contact-title">
-    <h2 id="trusted-contact-title" class="trusted-contact__title">
+    <h2 id="trusted-contact-title" class="trusted-contact__title" tabindex="-1">
       <i class="pi pi-shield" aria-hidden="true"></i>
       {{ 'trusted.title' | transloco }}
     </h2>
-    <p class="hint">{{ 'trusted.hint' | transloco }}</p>
-    <ul class="trusted-contact__facts hint">
-      <li>{{ 'trusted.sees' | transloco }}</li>
-      <li>{{ 'trusted.once' | transloco }}</li>
-      <li>{{ 'trusted.expires' | transloco }}</li>
-    </ul>
+    @if (cancelled()) {
+      <p class="trusted-contact__cancelled hint">{{ 'trusted.cancelledHint' | transloco }}</p>
+    } @else {
+      <p class="hint">{{ 'trusted.hint' | transloco }}</p>
+      <ul class="trusted-contact__facts hint">
+        <li>{{ 'trusted.sees' | transloco }}</li>
+        <li>{{ 'trusted.once' | transloco }}</li>
+        <li>{{ 'trusted.expires' | transloco }}</li>
+      </ul>
+    }
 
-    @if (createdUrl(); as url) {
+    @if (created(); as link) {
       <div
         class="trusted-created"
         tabindex="-1"
@@ -26,7 +30,7 @@
           {{ 'trusted.onceNow' | transloco }}
         </p>
         <p class="trusted-created__url">
-          <span class="sr-only">{{ 'trusted.linkLabel' | transloco }}: </span>{{ url }}
+          <span class="sr-only">{{ 'trusted.linkLabel' | transloco }}: </span>{{ link.url }}
         </p>
         <div class="trusted-created__actions">
           @if (canShare) {
@@ -56,7 +60,7 @@
           />
         </div>
       </div>
-    } @else if (state() === 'ready') {
+    } @else if (state() === 'ready' && !cancelled()) {
       <p-button
         class="trusted-contact__create"
         [label]="'trusted.create' | transloco"
@@ -93,8 +97,23 @@
 
     @if (state() === 'loading') {
       <p class="hint" role="status">{{ 'trusted.loading' | transloco }}</p>
+    } @else if (state() === 'failed') {
+      <div class="trusted-contact__failed alert alert--error" role="status">
+        <p>{{ 'trusted.loadFailed' | transloco }}</p>
+        <p-button
+          class="trusted-contact__retry"
+          [label]="'trusted.retry' | transloco"
+          icon="pi pi-refresh"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="retry()"
+        />
+      </div>
     } @else if (links().length) {
-      <h3 class="trusted-contact__list-title">{{ 'trusted.listTitle' | transloco }}</h3>
+      <h3 class="trusted-contact__list-title" tabindex="-1">
+        {{ 'trusted.listTitle' | transloco }}
+      </h3>
       <ul class="trusted-links">
         @for (link of links(); track link.id) {
           <li class="trusted-link">
