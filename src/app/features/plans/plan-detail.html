@@ -177,6 +177,9 @@
         </div>
       </section>
 
+      <!-- HU-041: nothing said about cost or material shows nothing -->
+      <app-plan-needs [plan]="current" (changed)="plan.set($event)" (failed)="reload()" />
+
       <section class="participants">
         <div class="participants__head">
           <h3 class="section-title">{{ 'plan.participants' | transloco }}</h3>

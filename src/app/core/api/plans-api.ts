@@ -5,6 +5,7 @@ import { environment } from '@env/environment';
 import { Coordinates } from '@core/geo/approximate-location';
 import { nearbyParams, NearbyQuery, toQueryString } from '@shared/model/nearby';
 import { PlaceSuggestion } from '@shared/model/places';
+import { COST_CURRENCY } from '@shared/model/plan-needs';
 import { PlanDraft } from '@shared/model/plan-draft';
 import {
   ArrivalStatus,
@@ -97,6 +98,36 @@ export class PlansApi {
   /** Takes back my status of arrival (HU-040). */
   clearArrival(id: string): Observable<Plan> {
     return this.http.delete<Plan>(`${this.base}/${id}/arrivals/me`);
+  }
+
+  /** What my plan costs each person, in whole cents (HU-041): it replaces the previous one. */
+  estimateCost(id: string, amountCents: number): Observable<Plan> {
+    return this.http.put<Plan>(`${this.base}/${id}/cost`, { amountCents, currency: COST_CURRENCY });
+  }
+
+  /** Takes back the cost per person of my plan (HU-041). */
+  clearCost(id: string): Observable<Plan> {
+    return this.http.delete<Plan>(`${this.base}/${id}/cost`);
+  }
+
+  /** Something my plan needs (HU-041): it goes last, and nobody brings it yet. */
+  addMaterial(id: string, name: string): Observable<Plan> {
+    return this.http.post<Plan>(`${this.base}/${id}/material`, { name });
+  }
+
+  /** Takes something off the material of my plan (HU-041), whoever was bringing it. */
+  removeMaterial(id: string, itemId: string): Observable<Plan> {
+    return this.http.delete<Plan>(`${this.base}/${id}/material/${itemId}`);
+  }
+
+  /** «I bring it» (HU-041): for the group of the plan; what someone else brings cannot be taken (409). */
+  bringMaterial(id: string, itemId: string): Observable<Plan> {
+    return this.http.put<Plan>(`${this.base}/${id}/material/${itemId}/bringer`, null);
+  }
+
+  /** «I no longer bring it» (HU-041): it only takes back what I said I bring. */
+  releaseMaterial(id: string, itemId: string): Observable<Plan> {
+    return this.http.delete<Plan>(`${this.base}/${id}/material/${itemId}/bringer`);
   }
 
   /** I'm at the meeting point (HU-025): the location is only used to check it and is not stored. */

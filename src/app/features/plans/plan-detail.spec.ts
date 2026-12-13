@@ -80,6 +80,7 @@ describe('PlanDetail', () => {
     cancel: vi.fn(),
     joinWaitlist: vi.fn(),
     leaveWaitlist: vi.fn(),
+    bringMaterial: vi.fn(),
   };
   const reputationApi = {
     of: vi.fn((userId: string): Observable<Reputation> => of({ userId, score: 35 })),
@@ -1305,5 +1306,30 @@ describe('PlanDetail', () => {
     await create(PLAN);
     expect(element().querySelector('app-plan-accessibility')).toBeNull();
     expect(element().querySelector('.plan-card')).not.toBeNull();
+  });
+
+  it('should show what the plan needs and take the plan that comes back from a change (HU-041)', async () => {
+    const pala = { id: 'm1', name: 'Pala de pádel', covered: false };
+    const needs = { costPerPerson: { amountCents: 600, currency: 'EUR' }, material: [pala] };
+    const brought = { ...pala, covered: true, broughtBy: 'lucia', broughtByName: 'Lucía Martín' };
+    api.bringMaterial.mockReturnValue(
+      of({ ...PLAN, ...needs, participants: [LUCIA], material: [brought] }),
+    );
+    await create({ ...PLAN, ...needs, participants: [LUCIA] }, undefined, 'lucia');
+
+    const section = element().querySelector('.plan-needs');
+    expect(section?.querySelector('.plan-needs__amount')?.textContent?.replace(/\s/g, ' ')).toBe(
+      '6,00 €',
+    );
+    element().querySelector<HTMLButtonElement>('.material-bring button')!.click();
+    await render();
+
+    expect(api.bringMaterial).toHaveBeenCalledWith('plan-1', 'm1');
+    expect(element().querySelector('.material-item')?.textContent).toContain('Lo llevas tú');
+  });
+
+  it('should show nothing about needs for a plan of an older service (HU-041)', async () => {
+    await create(PLAN);
+    expect(element().querySelector('.plan-needs')).toBeNull();
   });
 });

@@ -236,6 +236,50 @@
     "requestReject": "Reject",
     "requestAgeBand": "{{ band }} years old"
   },
+  "needs": {
+    "title": "What is needed",
+    "costLabel": "Estimated cost per person",
+    "free": "Free",
+    "costHint": "Only a guide: nobody pays or charges anything in OneLeft.",
+    "costField": "Cost per person in euros",
+    "costPlaceholder": "For example, 6.50",
+    "costSave": "Save cost",
+    "costClear": "Remove cost",
+    "costFormat": "Type an amount in euros, such as 6 or 6.50.",
+    "costRange": "The cost per person goes from 0 (free) to €1000.",
+    "material": "Material",
+    "noMaterial": "Nothing on the list yet.",
+    "missing": "Missing",
+    "missingWith": "Someone with {{name}} is missing",
+    "covered": "Covered",
+    "broughtBy": "{{name}} brings it",
+    "broughtByYou": "You bring it",
+    "bring": "I'll bring it",
+    "bringLabel": "I'll bring {{name}}",
+    "release": "I no longer bring it",
+    "releaseLabel": "I no longer bring {{name}}",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}} from the list",
+    "addField": "Add something that is needed",
+    "addPlaceholder": "For example, a padel racket",
+    "add": "Add",
+    "nameError": "Type between 1 and 60 characters.",
+    "limit": "The list already has {{max}} things, the most allowed.",
+    "costSaved": "Cost saved: {{cost}} per person.",
+    "costCleared": "You removed the cost per person.",
+    "added": "Added to the list: {{name}}.",
+    "removed": "Removed from the list: {{name}}.",
+    "brought": "You bring {{name}}.",
+    "released": "You no longer bring {{name}}: it is missing again.",
+    "ticketCost": "{{cost}}/person",
+    "ticketMissingOne": "1 thing missing",
+    "ticketMissingOther": "{{count}} things missing",
+    "publishTitle": "Cost and material",
+    "publishHint": "Optional. You can change it from the plan until it starts.",
+    "publishMaterial": "Material that is needed",
+    "publishMaterialHint": "One thing per line, up to 20 (60 characters at most each).",
+    "publishMaterialError": "Up to 20 things, one per line and 60 characters at most each."
+  },
   "story": {
     "title": "Card for Stories",
     "hint": "An image of the plan with a QR code, to share on Instagram, WhatsApp or TikTok. It is made on your phone.",
@@ -796,7 +840,17 @@
       "notOrganizer": "Only the organizer can do this.",
       "audienceMismatch": "This plan does not fit your profile (gender or age).",
       "audienceAge": "The minimum age cannot be above the maximum and must be 18 or more",
-      "tooManyActive": "You already have {{max}} published plans that have not started, the most your level allows. Wait for one to start, or cancel one, to publish another."
+      "tooManyActive": "You already have {{max}} published plans that have not started, the most your level allows. Wait for one to start, or cancel one, to publish another.",
+      "cost": {
+        "amount": "The cost per person goes from 0 (free) to €1000, in whole cents.",
+        "currency": "For now the cost can only be in euros."
+      },
+      "material": {
+        "name": "The name of each thing must have between 1 and 60 characters.",
+        "limit": "A plan can ask for 20 things at most.",
+        "notFound": "That is no longer on the list.",
+        "taken": "Someone else has already said they bring it."
+      }
     },
     "meetingPoint": {
       "name": "The meeting point needs a name of up to 100 characters"
@@ -952,7 +1006,8 @@
       "planOver": "The plan has finished or been cancelled: no links can be created.",
       "limit": "You already have 5 links in force for this plan. Revoke one to create another.",
       "notFound": "This link is no longer available"
-    }
+    },
+    "needsFailed": "It could not be saved. Please try again."
   },
   "nearby": {
     "title": "Nearby plans",

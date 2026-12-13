@@ -113,4 +113,35 @@ describe('PlanTicket', () => {
       expect(element.textContent).not.toContain('accesib');
     }
   });
+
+  it('should say the cost per person and how many things are missing (HU-041)', () => {
+    const material = [
+      { id: 'm1', name: 'Pala', covered: false },
+      { id: 'm2', name: 'Pelotas', covered: true },
+      { id: 'm3', name: 'Agua', covered: false },
+    ];
+    const needs = render(null, { costPerPerson: { amountCents: 650, currency: 'EUR' }, material });
+    expect(needs.querySelector('.ticket-cost')?.textContent?.replace(/\s/g, ' ').trim()).toBe(
+      '6,50 €/persona',
+    );
+    expect(needs.querySelector('.ticket-missing')?.textContent?.trim()).toBe('Faltan 2 cosas');
+
+    TestBed.resetTestingModule();
+    const one = render(null, {
+      costPerPerson: { amountCents: 0, currency: 'EUR' },
+      material: material.slice(0, 2),
+    });
+    expect(one.querySelector('.ticket-cost')?.textContent?.trim()).toBe('Gratis');
+    expect(one.querySelector('.ticket-missing')?.textContent?.trim()).toBe('Falta 1 cosa');
+
+    TestBed.resetTestingModule();
+    const covered = render(null, { costPerPerson: null, material: [material[1]] });
+    expect(covered.querySelector('.plan-ticket__needs')).toBeNull();
+  });
+
+  it('should say nothing about needs when the service does not send them (HU-041)', () => {
+    const element = render(null);
+    expect(element.querySelector('.plan-ticket__needs')).toBeNull();
+    expect(element.textContent).not.toContain('persona');
+  });
 });

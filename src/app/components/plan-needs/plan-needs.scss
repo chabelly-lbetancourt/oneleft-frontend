@@ -1,0 +1,87 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+// A card of its own between the plan and its people, like the participants
+.plan-needs {
+  @include card;
+  @include stack(space(3));
+  @include enter(ol-fade-up, 60ms);
+  padding: space(5);
+}
+
+.plan-needs__cost {
+  @include row(space(2));
+  flex-wrap: wrap;
+}
+
+.plan-needs__amount {
+  @include weight(semibold);
+  color: var(--ol-ink);
+}
+
+.plan-needs__subtitle {
+  @include text(sm);
+  @include weight(semibold);
+  margin-top: space(2);
+}
+
+.plan-needs__form {
+  @include stack(space(1.5));
+}
+
+.plan-needs__inline {
+  @include cluster(space(2));
+}
+
+.plan-needs__input {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.plan-needs__list {
+  @include stack(space(2));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.material-item {
+  @include cluster(space(2));
+  justify-content: space-between;
+  padding: space(2) 0;
+  border-bottom: 1px solid var(--ol-border);
+}
+
+.material-item__name {
+  @include weight(medium);
+  flex: 1;
+  min-width: 8rem;
+  overflow-wrap: anywhere;
+}
+
+.material-item__state {
+  @include text(sm);
+  color: var(--ol-text-muted);
+}
+
+.material-item__actions {
+  @include cluster(space(1));
+}
+
+// Empty, the live region takes no room
+.plan-needs__status {
+  @include text(sm);
+  @include weight(semibold);
+  margin: 0;
+
+  &:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

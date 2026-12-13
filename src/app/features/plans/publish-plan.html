@@ -282,6 +282,54 @@
         }
       </section>
 
+      <!-- HU-041: optional; nothing written sends nothing -->
+      <section class="form-section needs-section" aria-labelledby="needs-title">
+        <span class="section-title" id="needs-title">
+          {{ 'needs.publishTitle' | transloco }}
+          <span class="optional">{{ 'publish.optional' | transloco }}</span>
+        </span>
+        <p class="hint">{{ 'needs.publishHint' | transloco }}</p>
+        <label for="cost" class="field-label">{{ 'needs.costField' | transloco }}</label>
+        <input
+          pInputText
+          id="cost"
+          class="field-full"
+          formControlName="cost"
+          inputmode="decimal"
+          autocomplete="off"
+          [placeholder]="'needs.costPlaceholder' | transloco"
+          [attr.aria-invalid]="form.controls.cost.invalid && form.controls.cost.touched"
+          [attr.aria-describedby]="
+            form.controls.cost.invalid && form.controls.cost.touched ? 'cost-error' : null
+          "
+        />
+        @if (form.controls.cost.invalid && form.controls.cost.touched) {
+          <small class="field-error" id="cost-error">{{
+            (form.controls.cost.hasError('costRange') ? 'needs.costRange' : 'needs.costFormat')
+              | transloco
+          }}</small>
+        }
+        <label for="material" class="field-label section-title--spaced">{{
+          'needs.publishMaterial' | transloco
+        }}</label>
+        <textarea
+          pTextarea
+          id="material"
+          class="field-full"
+          formControlName="material"
+          rows="3"
+          [placeholder]="'needs.addPlaceholder' | transloco"
+          aria-describedby="material-hint"
+          [attr.aria-invalid]="form.controls.material.invalid && form.controls.material.touched"
+        ></textarea>
+        <small class="hint" id="material-hint">{{ 'needs.publishMaterialHint' | transloco }}</small>
+        @if (form.controls.material.invalid && form.controls.material.touched) {
+          <small class="field-error" role="alert">{{
+            'needs.publishMaterialError' | transloco
+          }}</small>
+        }
+      </section>
+
       @if (error(); as message) {
         <p-message severity="error" class="status-message">{{
           message.key | transloco: message.params
