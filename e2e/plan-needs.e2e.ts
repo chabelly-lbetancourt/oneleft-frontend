@@ -29,7 +29,10 @@ const subjectOf = (route: Route): string => {
 test('the organizer writes the cost and the material, brings something, and the list shows it', async ({
   openPage,
   t,
+  lang,
 }) => {
+  // The amount is written and shown in the format of the language of the app
+  const amount = lang === 'es' ? '4,35' : '4.35';
   const page = await openPage();
   const startsAt = new Date(Date.now() + 2 * 3600_000).toISOString();
   let cost: { amountCents: number; currency: string } | null = null;
@@ -113,14 +116,15 @@ test('the organizer writes the cost and the material, brings something, and the 
   await expect(needs.locator('.material-item')).toContainText(t('needs.missing'));
 
   // 4,35 € is 435 cents exactly, not 434.99999…
-  await needs.getByLabel(t('needs.costField')).fill('4,35');
+  await needs.getByLabel(t('needs.costField')).fill(amount);
   await needs.getByRole('button', { name: t('needs.costSave') }).click();
-  await expect(needs.locator('.plan-needs__amount')).toHaveText(/4,35\s€/);
+  await expect(needs.locator('.plan-needs__amount')).toContainText(amount);
   expect(sentCosts).toEqual([{ amountCents: 435, currency: 'EUR' }]);
-  await expect(needs.getByRole('status')).toContainText('4,35');
+  await expect(needs.getByRole('status')).toContainText(amount);
 
   await needs.getByLabel(t('needs.addField')).fill('Bote de pelotas');
-  await needs.getByRole('button', { name: t('needs.add'), exact: true }).click();
+  // The name of the button also carries the glyph of its icon, so it is found by its place
+  await needs.locator('.material-add button').click();
   await expect(needs.locator('.material-item')).toHaveCount(2);
 
   await needs
@@ -131,6 +135,6 @@ test('the organizer writes the cost and the material, brings something, and the 
 
   await page.goto('/plans/nearby');
   const card = page.locator('.nearby-card').first();
-  await expect(card.locator('.ticket-cost')).toContainText('4,35');
+  await expect(card.locator('.ticket-cost')).toContainText(amount);
   await expect(card.locator('.ticket-missing')).toHaveText(t('needs.ticketMissingOne'));
 });
