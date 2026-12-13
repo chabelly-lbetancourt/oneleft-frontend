@@ -1,7 +1,8 @@
 import {
+  atDayAndTime,
   clockTime,
+  daysAhead,
   happenedAgo,
-  nextOccurrence,
   relativeStart,
   spotsKey,
   startsIn,
@@ -11,26 +12,29 @@ import {
 describe('plan-time', () => {
   const now = new Date(2026, 8, 28, 17, 0, 0);
 
-  it('should take a later time of today', () => {
-    const date = nextOccurrence('18:30', now);
-    expect(date.getDate()).toBe(28);
-    expect(date.getHours()).toBe(18);
-    expect(date.getMinutes()).toBe(30);
+  it('should put a time on today, tomorrow or the day after', () => {
+    expect(atDayAndTime(0, '18:30', now)).toEqual(new Date(2026, 8, 28, 18, 30));
+    expect(atDayAndTime(1, '00:30', now)).toEqual(new Date(2026, 8, 29, 0, 30));
+    // Across the end of the month
+    expect(atDayAndTime(2, '09:05', now)).toEqual(new Date(2026, 8, 30, 9, 5));
+    expect(atDayAndTime(3, '09:05', now)).toEqual(new Date(2026, 9, 1, 9, 5));
   });
 
-  it('should take tomorrow when the time has already passed', () => {
-    const late = new Date(2026, 8, 28, 23, 0, 0);
-    const date = nextOccurrence('00:30', late);
-    expect(date.getDate()).toBe(29);
-    expect(nextOccurrence('17:00', now).getDate()).toBe(29);
+  it('should count the days from today, whatever the time', () => {
+    const late = new Date(2026, 8, 28, 23, 50);
+    expect(daysAhead(new Date(2026, 8, 28, 23, 59), late)).toBe(0);
+    expect(daysAhead(new Date(2026, 8, 29, 0, 10), late)).toBe(1);
+    expect(daysAhead(new Date(2026, 8, 30, 22, 0), now)).toBe(2);
+    // The night the clocks go back in Spain lasts 25 hours
+    expect(daysAhead(new Date(2026, 9, 26, 0, 30), new Date(2026, 9, 25, 0, 30))).toBe(1);
   });
 
-  it('should accept starts between 5 minutes and 12 hours', () => {
+  it('should accept starts between 5 minutes and 48 hours', () => {
     const minutes = (m: number) => new Date(now.getTime() + m * 60_000);
     expect(startsInRange(minutes(4), now)).toBe(false);
     expect(startsInRange(minutes(5), now)).toBe(true);
-    expect(startsInRange(minutes(720), now)).toBe(true);
-    expect(startsInRange(minutes(721), now)).toBe(false);
+    expect(startsInRange(minutes(48 * 60), now)).toBe(true);
+    expect(startsInRange(minutes(48 * 60 + 1), now)).toBe(false);
   });
 
   it('should describe the time left', () => {

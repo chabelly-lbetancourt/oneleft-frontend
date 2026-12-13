@@ -26,6 +26,15 @@
   flex-wrap: wrap;
 }
 
+// Another start: the day, then the time
+.custom-start {
+  @include stack(space(2));
+}
+
+.day-options {
+  flex-wrap: wrap;
+}
+
 .custom-time {
   width: 10rem;
 }

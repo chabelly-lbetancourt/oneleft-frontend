@@ -9,7 +9,7 @@ import { StoryCard, StoryTexts, SummaryTexts } from '@core/story/story-card';
 import { SummaryPhotos } from '@core/story/summary-photos';
 import { activityKey } from '@shared/model/activities';
 import { Plan } from '@shared/model/published-plan';
-import { clockTime } from '@shared/time/plan-time';
+import { clockTime, daysAhead } from '@shared/time/plan-time';
 
 /** Whether this browser shares files with the Web Share API (the Android app uses its own sheet). */
 const sharesFiles = (file: File): boolean =>
@@ -131,9 +131,6 @@ export class StoryShare {
     const t = (key: string, params?: Record<string, unknown>) =>
       this.transloco.translate(key, params);
     const startsAt = new Date(plan.startsAt);
-    const time = clockTime(startsAt, this.language.locale());
-    // Plans start in the next 12 hours: today or, after midnight, tomorrow
-    const today = startsAt.toDateString() === new Date().toDateString();
     return {
       brand: t('app.name'),
       missing: t(plan.freeSpots === 1 ? 'story.missingOne' : 'story.missingMany', {
@@ -141,11 +138,30 @@ export class StoryShare {
       }),
       activity: plan.activityOther || t(activityKey(plan.activity)),
       title: plan.title,
-      when: t(today ? 'story.today' : 'story.tomorrow', { time }),
+      when: this.when(startsAt),
       place: plan.meetingPoint.name,
       scan: t('story.scan'),
       link: new URL(link).host,
     };
+  }
+
+  /** «Today», «Tomorrow» or, as plans start up to 48 hours ahead, the day of the week; then the time. */
+  private when(startsAt: Date): string {
+    const locale = this.language.locale();
+    const time = clockTime(startsAt, locale);
+    switch (daysAhead(startsAt, new Date())) {
+      case 0:
+        return this.transloco.translate('story.today', { time });
+      case 1:
+        return this.transloco.translate('story.tomorrow', { time });
+      default: {
+        const day = startsAt.toLocaleDateString(locale, { weekday: 'long' });
+        return this.transloco.translate('story.onDay', {
+          day: day.charAt(0).toLocaleUpperCase(locale) + day.slice(1),
+          time,
+        });
+      }
+    }
   }
 
   private summaryTexts(link: string): SummaryTexts {

@@ -237,6 +237,19 @@ describe('NearbyPlans', () => {
     expect(events.observed).toBe(true);
   });
 
+  it('should search the plans of the next 48 hours, the horizon of a plan (#169)', async () => {
+    await create();
+    nearbyRequest().flush([]);
+
+    set('withinHours', 48);
+    await render();
+
+    const request = nearbyRequest();
+    expect(request.request.params.get('withinHours')).toBe('48');
+    request.flush([]);
+    expect(stream.watch).toHaveBeenLastCalledWith(expect.objectContaining({ withinHours: 48 }));
+  });
+
   it('should announce a new plan in real time and reload the list', async () => {
     await create();
     nearbyRequest().flush([]);
@@ -308,7 +321,7 @@ describe('NearbyPlans', () => {
     await render();
     const labels = (name: string) =>
       (component[name] as () => { label: string }[])().map((option) => option.label);
-    expect(labels('windowOptions')).toEqual(['1 h', '3 h', '12 h']);
+    expect(labels('windowOptions')).toEqual(['1 h', '3 h', '12 h', '48 h']);
     expect(labels('viewOptions')).toEqual(['List', 'Map']);
     expect(labels('radiusOptions')).toEqual(['1 km', '3 km', '5 km', '10 km']);
     const groups = (

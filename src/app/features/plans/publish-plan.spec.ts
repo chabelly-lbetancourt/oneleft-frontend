@@ -321,14 +321,55 @@ describe('PublishPlan', () => {
     expect(element().textContent).toContain('Indica el punto de encuentro');
   });
 
-  it('should accept a custom time within the next hours', () => {
+  it('should accept a custom day and time within the next 48 hours', () => {
     const now = new Date(2026, 8, 28, 17, 0);
-    form().patchValue({ start: 'custom', customTime: '' });
+    form().patchValue({ start: 'custom', customDay: 0, customTime: '' });
     expect(call<Date | null>('startsAt', now)).toBeNull();
     form().patchValue({ customTime: '19:15' });
-    expect(call<Date>('startsAt', now).getHours()).toBe(19);
+    expect(call<Date>('startsAt', now)).toEqual(new Date(2026, 8, 28, 19, 15));
+    // Today's time that has passed is not tomorrow's: the day is chosen
     form().patchValue({ customTime: '16:58' });
     expect(call<Date | null>('startsAt', now)).toBeNull();
+    form().patchValue({ customDay: 1, customTime: '21:30' });
+    expect(call<Date>('startsAt', now)).toEqual(new Date(2026, 8, 29, 21, 30));
+    form().patchValue({ customDay: 2, customTime: '17:00' });
+    expect(call<Date>('startsAt', now)).toEqual(new Date(2026, 8, 30, 17, 0));
+    // One minute beyond the 48 hours of the service
+    form().patchValue({ customTime: '17:01' });
+    expect(call<Date | null>('startsAt', now)).toBeNull();
+  });
+
+  it('should offer the day of another start: today, tomorrow or the day after', async () => {
+    expect(element().querySelector('.day-options')).toBeNull();
+    form().patchValue({ start: 'custom' });
+    await render();
+
+    const days = element().querySelector('.day-options')!;
+    // Named by its visible label, for screen readers
+    expect(element().querySelector('[aria-labelledby="customDay-label"]')).not.toBeNull();
+    expect(element().querySelector('#customDay-label')?.textContent).toContain('Día');
+    expect(days.textContent).toContain('Hoy');
+    expect(days.textContent).toContain('Mañana');
+    expect(days.textContent).toContain('Pasado mañana');
+    expect(element().querySelector('label[for="customTime"]')?.textContent).toContain(
+      'Hora de inicio',
+    );
+    expect(element().textContent).toContain('próximas 48 horas');
+  });
+
+  it('should publish a plan for tomorrow beyond the old 12 hours', () => {
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    api.publish.mockReturnValue(of({ id: 'plan-1' }));
+    fillValidPlan();
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(Math.max(tomorrow.getHours(), 1), 0, 0, 0);
+    const time = `${String(tomorrow.getHours()).padStart(2, '0')}:00`;
+    form().patchValue({ start: 'custom', customDay: 1, customTime: time });
+
+    call('publish');
+
+    expect(new Date(api.publish.mock.calls[0][0].startsAt)).toEqual(tomorrow);
   });
 
   it('should explain that the time is out of range', async () => {
@@ -337,7 +378,7 @@ describe('PublishPlan', () => {
     call('publish');
     await render();
     expect(api.publish).not.toHaveBeenCalled();
-    expect(element().querySelector('.status-message')?.textContent).toContain('próximas 12 horas');
+    expect(element().querySelector('.status-message')?.textContent).toContain('próximas 48 horas');
     expect(element().querySelector('#customTime')).not.toBeNull();
   });
 
@@ -363,14 +404,14 @@ describe('PublishPlan', () => {
       throwError(() => ({
         error: {
           code: 'plan.startsTooLate',
-          detail: 'The plan must start within the next 12 hours',
+          detail: 'The plan must start within the next 48 hours',
         },
       })),
     );
     fillValidPlan();
     call('publish');
     await render();
-    expect(element().querySelector('.status-message')?.textContent).toContain('próximas 12 horas');
+    expect(element().querySelector('.status-message')?.textContent).toContain('próximas 48 horas');
 
     api.publish.mockReturnValue(throwError(() => ({})));
     call('publish');
@@ -420,7 +461,12 @@ describe('PublishPlan', () => {
     TestBed.inject(TranslocoService).setActiveLang('en');
     await render();
     const labels = (component['startOptions'] as () => { label: string }[])().map((o) => o.label);
-    expect(labels).toEqual(['In 30 min', 'In 1 h', 'In 2 h', 'In 3 h', 'Another time']);
+    expect(labels).toEqual(['In 30 min', 'In 1 h', 'In 2 h', 'In 3 h', 'Another day or time']);
+    expect((component['dayOptions'] as () => { label: string }[])().map((o) => o.label)).toEqual([
+      'Today',
+      'Tomorrow',
+      'Day after tomorrow',
+    ]);
     expect((component['levelOptions'] as () => { label: string }[])()[0].label).toBe('Any');
     const groups = (
       component['activities'] as () => { label: string; items: { name: string }[] }[]
@@ -612,6 +658,21 @@ describe('PublishPlan', () => {
       expect(api.publish).not.toHaveBeenCalled();
     });
 
+    it('should choose the day of a start tomorrow', async () => {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      tomorrow.setHours(9, 30, 0, 0);
+      api.draft.mockReturnValue(of(draft({ startsAt: tomorrow.toISOString() })));
+
+      await call<Promise<void>>('describe', 'Pádel mañana a las 9:30 en la Albufera');
+
+      expect(form().getRawValue()).toMatchObject({
+        start: 'custom',
+        customDay: 1,
+        customTime: '09:30',
+      });
+    });
+
     it('should list what is missing and keep what the person already wrote', async () => {
       form().patchValue({ description: 'Mis detalles' });
       api.draft.mockReturnValue(
@@ -645,7 +706,7 @@ describe('PublishPlan', () => {
         of(draft({ startsAt: null, missing: ['startsAt'], warnings: ['startsAt.window'] })),
       );
       await call<Promise<void>>('describe', 'Pádel dentro de tres días');
-      expect(message()).toEqual({ key: 'publish.draft.timeWindow', params: { hours: 12 } });
+      expect(message()).toEqual({ key: 'publish.draft.timeWindow', params: { hours: 48 } });
 
       api.draft.mockReturnValue(
         of(
