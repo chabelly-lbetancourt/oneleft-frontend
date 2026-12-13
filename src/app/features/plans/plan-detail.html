@@ -93,6 +93,17 @@
                 {{ 'plan.viewOnMap' | transloco }}
               </a>
             </dd>
+            <!-- HU-046: only what the organizer declared; nothing declared shows nothing -->
+            @if (accessible()) {
+              <dt><i class="pi pi-check-circle" aria-hidden="true"></i></dt>
+              <dd>
+                <app-plan-accessibility
+                  class="plan-card__accessibility"
+                  [accessibility]="current.meetingPoint.accessibility"
+                  [withSource]="true"
+                />
+              </dd>
+            }
             @if (minimum(); as min) {
               <dt>
                 <i

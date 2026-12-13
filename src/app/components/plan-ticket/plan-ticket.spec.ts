@@ -92,4 +92,25 @@ describe('PlanTicket', () => {
     TestBed.resetTestingModule();
     expect(render(null).querySelector('app-plan-compatibility')).toBeNull();
   });
+
+  it('should say what the organizer declared about the place, and nothing without it (HU-046)', () => {
+    const point = plan.meetingPoint;
+    const declared = render(null, {
+      meetingPoint: { ...point, accessibility: ['STEP_FREE_ACCESS', 'WHEELCHAIR_ACCESSIBLE'] },
+    }).querySelector('.plan-ticket__accessibility');
+    expect(
+      [...(declared?.querySelectorAll('.plan-accessibility__feature') ?? [])].map((feature) =>
+        feature.textContent?.trim(),
+      ),
+    ).toEqual(['Accesible en silla de ruedas', 'Acceso sin escalones']);
+    // Only in the page of the plan does it say who declares it
+    expect(declared?.querySelector('.plan-accessibility__source')).toBeNull();
+
+    for (const none of [{ ...point, accessibility: [] }, point]) {
+      TestBed.resetTestingModule();
+      const element = render(null, { meetingPoint: none });
+      expect(element.querySelector('.plan-accessibility__feature')).toBeNull();
+      expect(element.textContent).not.toContain('accesib');
+    }
+  });
 });

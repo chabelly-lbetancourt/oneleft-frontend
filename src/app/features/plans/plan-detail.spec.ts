@@ -1277,4 +1277,33 @@ describe('PlanDetail', () => {
     expect(element().querySelector('app-plan-compatibility')).toBeNull();
     expect(element().querySelector('.plan-card')).not.toBeNull();
   });
+
+  it('should say what makes the place accessible, as the organizer declares it (HU-046)', async () => {
+    await create({
+      ...PLAN,
+      meetingPoint: {
+        ...PLAN.meetingPoint,
+        accessibility: ['ACCESSIBLE_TOILET', 'WHEELCHAIR_ACCESSIBLE', 'A_FEATURE_FROM_THE_FUTURE'],
+      },
+    });
+    const accessibility = element().querySelector('.plan-card__accessibility');
+    expect(
+      [...(accessibility?.querySelectorAll('.plan-accessibility__feature') ?? [])].map((feature) =>
+        feature.textContent?.trim(),
+      ),
+    ).toEqual(['Accesible en silla de ruedas', 'Aseo adaptado']);
+    expect(accessibility?.textContent).toContain('Lo declara quien organiza');
+    expect(accessibility?.textContent).not.toContain('A_FEATURE_FROM_THE_FUTURE');
+  });
+
+  it('should say nothing about the accessibility when nothing is declared (HU-046)', async () => {
+    // Nothing declared: that is not «not accessible», so there is no row at all
+    await create({ ...PLAN, meetingPoint: { ...PLAN.meetingPoint, accessibility: [] } });
+    expect(element().querySelector('app-plan-accessibility')).toBeNull();
+    expect(element().querySelector('.facts .pi-check-circle')).toBeNull();
+    // A service that does not send it yet
+    await create(PLAN);
+    expect(element().querySelector('app-plan-accessibility')).toBeNull();
+    expect(element().querySelector('.plan-card')).not.toBeNull();
+  });
 });

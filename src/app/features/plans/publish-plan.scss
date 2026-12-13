@@ -87,3 +87,24 @@
   display: block;
   min-width: 0;
 }
+
+// What makes the place accessible (HU-046): a group of boxes named by its legend
+.accessibility-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.accessibility-fieldset .hint {
+  margin-top: space(1);
+}
+
+.accessibility-options {
+  @include stack(space(2.5));
+  margin-top: space(3);
+}
+
+.accessibility-option {
+  @include row(space(2.5));
+}

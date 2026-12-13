@@ -766,6 +766,7 @@
       "denied": "Your location could not be obtained"
     },
     "plan": {
+      "accessibility": "One of the accessibility features of the place is not valid.",
       "notFound": "This plan does not exist or is no longer available.",
       "startsTooSoon": "The plan must start in at least 5 minutes",
       "startsTooLate": "The plan must start within the next 12 hours",
@@ -994,6 +995,18 @@
       "LEVEL_GAP": "Far from your level",
       "BEGINNER_FRIENDLY": "Beginner friendly",
       "NEEDS_EXPERIENCE": "Asks for experience"
+    }
+  },
+  "accessibility": {
+    "title": "Accessibility of the place",
+    "hint": "Only tick what you know about the place. You declare it and it is shown as it is: OneLeft does not check it. If you tick nothing, the plan says nothing about accessibility.",
+    "label": "Accessibility of the place",
+    "declared": "Declared by the organizer; OneLeft does not check it.",
+    "features": {
+      "WHEELCHAIR_ACCESSIBLE": "Wheelchair accessible",
+      "STEP_FREE_ACCESS": "Step-free access",
+      "ACCESSIBLE_TOILET": "Accessible toilet",
+      "ACCESSIBLE_PARKING": "Accessible parking"
     }
   },
   "notices": {

@@ -645,4 +645,89 @@ describe('PublishPlan', () => {
       location.current.mockReset();
     });
   });
+
+  describe('accessibility of the place (HU-046)', () => {
+    const box = (feature: string) =>
+      element().querySelector<HTMLInputElement>(`#accessibility-${feature}`)!;
+
+    it('should offer the features as a group of boxes named by its legend, with what it means', () => {
+      const fieldset = element().querySelector('fieldset.accessibility-fieldset');
+      expect(fieldset?.querySelector('legend')?.textContent).toContain('Accesibilidad del lugar');
+      expect(fieldset?.querySelector('legend')?.textContent).toContain('(opcional)');
+      // The help says that it is what the organizer declares, and it is read with the group
+      expect(fieldset?.getAttribute('aria-describedby')).toBe('accessibility-hint');
+      expect(element().querySelector('#accessibility-hint')?.textContent).toContain(
+        'Lo declaras tú',
+      );
+      const labels = [...(fieldset?.querySelectorAll('label') ?? [])];
+      expect(labels.map((label) => label.textContent?.trim())).toEqual([
+        'Accesible en silla de ruedas',
+        'Acceso sin escalones',
+        'Aseo adaptado',
+        'Aparcamiento adaptado',
+      ]);
+      // Each label names its box
+      for (const label of labels) {
+        const input = element().querySelector(`#${label.getAttribute('for')}`);
+        expect(input?.getAttribute('type')).toBe('checkbox');
+        expect((input as HTMLInputElement).checked).toBe(false);
+      }
+    });
+
+    it('should send what the organizer ticked with the meeting point', async () => {
+      api.publish.mockReturnValue(of({ id: 'plan-1' }));
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      fillValidPlan();
+      box('WHEELCHAIR_ACCESSIBLE').click();
+      box('ACCESSIBLE_TOILET').click();
+      box('STEP_FREE_ACCESS').click();
+      box('STEP_FREE_ACCESS').click();
+      await render();
+      expect(box('WHEELCHAIR_ACCESSIBLE').checked).toBe(true);
+
+      call('publish');
+
+      expect(api.publish.mock.calls[0][0].meetingPoint).toEqual({
+        name: 'Pistas del polideportivo',
+        latitude: 40.391,
+        longitude: -3.629,
+        accessibility: ['WHEELCHAIR_ACCESSIBLE', 'ACCESSIBLE_TOILET'],
+      });
+    });
+
+    it('should not send the list when nothing is ticked, so nothing is declared', () => {
+      api.publish.mockReturnValue(of({ id: 'plan-1' }));
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      fillValidPlan();
+
+      call('publish');
+
+      expect('accessibility' in api.publish.mock.calls[0][0].meetingPoint).toBe(false);
+    });
+
+    it('should explain a feature the service does not accept', async () => {
+      api.publish.mockReturnValue(
+        throwError(() => ({ status: 400, error: { code: 'plan.accessibility' } })),
+      );
+      fillValidPlan();
+      call('publish');
+      await render();
+      expect(element().querySelector('.status-message')?.textContent).toContain(
+        'Alguna característica de accesibilidad del lugar no es válida.',
+      );
+    });
+
+    it('should name the features in the active language', async () => {
+      TestBed.inject(TranslocoService).setActiveLang('en');
+      await render();
+      expect(element().querySelector('fieldset legend')?.textContent).toContain(
+        'Accessibility of the place',
+      );
+      expect(
+        element()
+          .querySelector('label[for="accessibility-ACCESSIBLE_PARKING"]')
+          ?.textContent?.trim(),
+      ).toBe('Accessible parking');
+    });
+  });
 });

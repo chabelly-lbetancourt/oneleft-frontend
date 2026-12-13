@@ -1,0 +1,31 @@
+@use 'abstracts' as *;
+
+:host {
+  @include stack(space(1));
+}
+
+// Nothing declared: no gap left in the card
+:host:empty {
+  display: none;
+}
+
+.plan-accessibility__list {
+  @include cluster(space(1.5));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Neutral, not the brand: it is information about the place, not a call to action
+.plan-accessibility__feature {
+  background-color: var(--ol-surface-muted);
+  color: var(--ol-text-soft);
+
+  .pi {
+    font-size: 0.8em;
+  }
+}
+
+.plan-accessibility__source {
+  margin: 0;
+}

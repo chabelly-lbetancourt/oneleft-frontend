@@ -1,3 +1,4 @@
+import { AccessibilityFeature } from './accessibility';
 import { NearbySort } from './compatibility';
 import { Plan } from './published-plan';
 
@@ -13,6 +14,8 @@ export interface NearbyQuery {
   categories?: string[];
   /** Plans starting within the next hours (1 to 12) */
   withinHours: number;
+  /** Only the plans whose place has all of these, as their organizers declared it (HU-046); empty means any place */
+  accessibility?: AccessibilityFeature[];
 }
 
 export interface NearbyPlan {
@@ -37,6 +40,8 @@ export const nearbyParams = (query: NearbyQuery): Record<string, string | number
   withinHours: query.withinHours,
   ...(query.activities.length ? { activity: query.activities } : {}),
   ...(query.categories?.length ? { category: query.categories } : {}),
+  // Only when asked for: without it the search is the one of always, also for a service that does not know it
+  ...(query.accessibility?.length ? { accessibility: query.accessibility } : {}),
 });
 
 /**

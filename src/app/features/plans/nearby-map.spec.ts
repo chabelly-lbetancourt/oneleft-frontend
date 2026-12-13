@@ -69,4 +69,36 @@ describe('NearbyMap', () => {
     link.click();
     expect(navigate).toHaveBeenCalledWith(['/plans', 'p1']);
   });
+
+  it('should say in the popup what the organizer declared about the accessibility of the place (HU-046)', () => {
+    const popup = (plan: NearbyPlan) =>
+      (
+        fixture.componentInstance as unknown as {
+          popup: (p: NearbyPlan, l: string) => HTMLElement;
+        }
+      ).popup(plan, 'es-ES');
+    const accessible = popup({
+      ...PLAN,
+      plan: {
+        ...PLAN.plan,
+        meetingPoint: {
+          ...PLAN.plan.meetingPoint,
+          accessibility: ['ACCESSIBLE_TOILET', 'WHEELCHAIR_ACCESSIBLE'],
+        },
+      },
+    });
+    expect(accessible.querySelector('.nearby-popup__accessibility')?.textContent).toBe(
+      'Accesible en silla de ruedas · Aseo adaptado',
+    );
+    // The link to the plan stays last
+    expect(accessible.lastElementChild?.tagName).toBe('A');
+
+    // Nothing declared, or an older service without the list: nothing about it
+    const empty = popup({
+      ...PLAN,
+      plan: { ...PLAN.plan, meetingPoint: { ...PLAN.plan.meetingPoint, accessibility: [] } },
+    });
+    expect(empty.querySelector('.nearby-popup__accessibility')).toBeNull();
+    expect(popup(PLAN).querySelector('.nearby-popup__accessibility')).toBeNull();
+  });
 });

@@ -16,6 +16,7 @@ import { catchError, firstValueFrom, of } from 'rxjs';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AutoComplete } from 'primeng/autocomplete';
 import { Button } from 'primeng/button';
+import { Checkbox } from 'primeng/checkbox';
 import { InputNumber } from 'primeng/inputnumber';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
@@ -37,6 +38,11 @@ import {
 import { apiErrorMessage } from '@core/i18n/api-error';
 import { Language } from '@core/i18n/language';
 import { formatDistance } from '@shared/geo/distance';
+import {
+  ACCESSIBILITY_FEATURES,
+  AccessibilityFeature,
+  accessibilityKey,
+} from '@shared/model/accessibility';
 import { AUDIENCE_GENDERS, AudienceGender } from '@shared/model/audience';
 import { MIN_AGE } from '@shared/model/demographics';
 import { groupActivities, OTHER, OTHER_MAX_LENGTH } from '@shared/model/activities';
@@ -83,6 +89,7 @@ interface StatusMessage {
     ReactiveFormsModule,
     AutoComplete,
     Button,
+    Checkbox,
     InputNumber,
     InputText,
     Message,
@@ -136,6 +143,13 @@ export class PublishPlan implements OnInit {
       value,
     })),
   );
+  /** What can be declared about the place (HU-046) */
+  protected readonly accessibilityOptions = computed(() =>
+    ACCESSIBILITY_FEATURES.map((value) => ({
+      label: this.translate(accessibilityKey(value)),
+      value,
+    })),
+  );
   protected readonly minAgeLimit = MIN_AGE;
   /** The number inputs fill their column instead of their own width, so they do not overflow the card */
   protected readonly ageInputStyle = { width: '100%', minWidth: '0' };
@@ -169,6 +183,8 @@ export class PublishPlan implements OnInit {
     placeName: ['', [Validators.required, Validators.maxLength(100)]],
     latitude: this.fb.control<number | null>(null, Validators.required),
     longitude: this.fb.control<number | null>(null, Validators.required),
+    // What makes the place accessible (HU-046): nothing declared unless the organizer ticks it
+    accessibility: this.fb.control<AccessibilityFeature[]>([]),
     start: this.fb.control<StartOption>('60'),
     customTime: [''],
     spots: this.fb.control<number>(1, [Validators.required, Validators.min(1), Validators.max(20)]),
@@ -455,6 +471,8 @@ export class PublishPlan implements OnInit {
           name: value.placeName.trim(),
           latitude: value.latitude!,
           longitude: value.longitude!,
+          // Only when something is declared: a service that does not know it yet gets the plan of always
+          ...(value.accessibility.length ? { accessibility: value.accessibility } : {}),
         },
         startsAt: startsAt.toISOString(),
         spots: value.spots,

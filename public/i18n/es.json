@@ -766,6 +766,7 @@
       "denied": "No se ha podido obtener tu ubicación"
     },
     "plan": {
+      "accessibility": "Alguna característica de accesibilidad del lugar no es válida.",
       "notFound": "Este plan no existe o ya no está disponible.",
       "startsTooSoon": "El plan debe empezar dentro de al menos 5 minutos",
       "startsTooLate": "El plan debe empezar dentro de las próximas 12 horas",
@@ -994,6 +995,18 @@
       "LEVEL_GAP": "Lejos de tu nivel",
       "BEGINNER_FRIENDLY": "Para principiantes",
       "NEEDS_EXPERIENCE": "Pide experiencia"
+    }
+  },
+  "accessibility": {
+    "title": "Accesibilidad del lugar",
+    "hint": "Marca solo lo que sepas del lugar. Lo declaras tú y se muestra tal cual: OneLeft no lo comprueba. Si no marcas nada, el plan no dice nada sobre la accesibilidad.",
+    "label": "Accesibilidad del lugar",
+    "declared": "Lo declara quien organiza; OneLeft no lo comprueba.",
+    "features": {
+      "WHEELCHAIR_ACCESSIBLE": "Accesible en silla de ruedas",
+      "STEP_FREE_ACCESS": "Acceso sin escalones",
+      "ACCESSIBLE_TOILET": "Aseo adaptado",
+      "ACCESSIBLE_PARKING": "Aparcamiento adaptado"
     }
   },
   "notices": {

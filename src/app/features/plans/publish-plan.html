@@ -143,6 +143,30 @@
         </div>
       </section>
 
+      <!-- HU-046: what makes the place accessible, as the organizer declares it. Ticking nothing declares nothing,
+         which is not «not accessible» -->
+      <section class="form-section accessibility-section">
+        <fieldset class="accessibility-fieldset" aria-describedby="accessibility-hint">
+          <legend class="section-title">
+            {{ 'accessibility.title' | transloco }}
+            <span class="optional">{{ 'publish.optional' | transloco }}</span>
+          </legend>
+          <p class="hint" id="accessibility-hint">{{ 'accessibility.hint' | transloco }}</p>
+          <div class="accessibility-options">
+            @for (option of accessibilityOptions(); track option.value) {
+              <div class="accessibility-option">
+                <p-checkbox
+                  formControlName="accessibility"
+                  [value]="option.value"
+                  [inputId]="'accessibility-' + option.value"
+                />
+                <label [for]="'accessibility-' + option.value">{{ option.label }}</label>
+              </div>
+            }
+          </div>
+        </fieldset>
+      </section>
+
       <section class="form-section">
         <label for="spots" class="section-title">{{ 'publish.spots' | transloco }}</label>
         <p-inputnumber
