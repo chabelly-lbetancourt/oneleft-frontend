@@ -77,14 +77,31 @@
           class="start-options"
         />
         @if (form.controls.start.value === 'custom') {
-          <input
-            pInputText
-            type="time"
-            id="customTime"
-            formControlName="customTime"
-            class="custom-time"
-            [attr.aria-label]="'publish.startTime' | transloco"
-          />
+          <div class="custom-start">
+            <span class="field-label" id="customDay-label">{{
+              'publish.startDay' | transloco
+            }}</span>
+            <p-selectbutton
+              formControlName="customDay"
+              [options]="dayOptions()"
+              optionLabel="label"
+              optionValue="value"
+              [allowEmpty]="false"
+              size="small"
+              ariaLabelledBy="customDay-label"
+              class="day-options"
+            />
+            <label for="customTime" class="field-label">{{
+              'publish.startTime' | transloco
+            }}</label>
+            <input
+              pInputText
+              type="time"
+              id="customTime"
+              formControlName="customTime"
+              class="custom-time"
+            />
+          </div>
         }
         <small class="muted">{{ 'publish.horizon' | transloco: { hours: maxHours } }}</small>
       </section>

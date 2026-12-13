@@ -63,9 +63,11 @@ import {
 } from '@shared/model/plan-needs';
 import { Level, LEVELS, levelKey } from '@shared/model/profile';
 import {
+  atDayAndTime,
+  daysAhead,
   MAX_HORIZON_HOURS,
   MIN_LEAD_MINUTES,
-  nextOccurrence,
+  START_DAYS,
   startsInRange,
 } from '@shared/time/plan-time';
 
@@ -78,6 +80,9 @@ const START_OPTIONS: { key: string; value: StartOption }[] = [
   { key: 'publish.in180', value: '180' },
   { key: 'publish.custom', value: 'custom' },
 ];
+
+/** Day of another start: today, tomorrow or the day after, as far as the horizon reaches. */
+const DAY_KEYS = ['publish.today', 'publish.tomorrow', 'publish.dayAfterTomorrow'];
 
 /** Deadline of the minimum (HU-039): how long before the start it is checked. */
 const DEADLINE_OPTIONS: { key: string; minutes: number }[] = [
@@ -166,6 +171,9 @@ export class PublishPlan implements OnInit {
   protected readonly startOptions = computed(() =>
     START_OPTIONS.map(({ key, value }) => ({ label: this.translate(key), value })),
   );
+  protected readonly dayOptions = computed(() =>
+    START_DAYS.map((value) => ({ label: this.translate(DAY_KEYS[value]), value })),
+  );
   protected readonly levelOptions = computed<{ label: string; value: Level | null }[]>(() => [
     { label: this.translate('publish.anyLevel'), value: null },
     ...LEVELS.map((value) => ({ label: this.translate(levelKey(value)), value })),
@@ -220,6 +228,8 @@ export class PublishPlan implements OnInit {
     // What makes the place accessible (HU-046): nothing declared unless the organizer ticks it
     accessibility: this.fb.control<AccessibilityFeature[]>([]),
     start: this.fb.control<StartOption>('60'),
+    // Another start (HU-003): a day, from today, and a time; together within the next 48 hours
+    customDay: this.fb.control<number>(0),
     customTime: [''],
     spots: this.fb.control<number>(1, [Validators.required, Validators.min(1), Validators.max(20)]),
     level: this.fb.control<Level | null>(null),
@@ -313,16 +323,16 @@ export class PublishPlan implements OnInit {
     return deadline.getTime() >= now.getTime() + MIN_LEAD_MINUTES * 60_000 ? deadline : null;
   }
 
-  /** Chosen start time, or null if the custom time is not within the next hours. */
+  /** Chosen start time, or null if the custom day and time are not within the next hours. */
   protected startsAt(now = new Date()): Date | null {
-    const { start, customTime } = this.form.getRawValue();
+    const { start, customDay, customTime } = this.form.getRawValue();
     if (start !== 'custom') {
       return new Date(now.getTime() + Number(start) * 60_000);
     }
     if (!customTime) {
       return null;
     }
-    const candidate = nextOccurrence(customTime, now);
+    const candidate = atDayAndTime(customDay, customTime, now);
     return startsInRange(candidate, now) ? candidate : null;
   }
 
@@ -372,7 +382,12 @@ export class PublishPlan implements OnInit {
     }
     if (draft.startsAt) {
       const at = new Date(draft.startsAt);
+      const day = daysAhead(at, new Date());
       patch['start'] = 'custom';
+      // A start beyond the horizon comes with its warning: the day is left for the person to choose
+      if (START_DAYS.includes(day)) {
+        patch['customDay'] = day;
+      }
       patch['customTime'] =
         `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
     }

@@ -113,6 +113,25 @@ describe('StoryShare', () => {
     expect(preview.alt).toBe('Tarjeta de «Pádel 2 contra 2» para Stories');
   });
 
+  it.each([
+    [1, 'Mañana'],
+    [2, ''],
+  ])('should say the day of a plan %i days ahead (HU-056)', async (days, label) => {
+    const later = new Date();
+    later.setDate(later.getDate() + days);
+    later.setHours(10, 30, 0, 0);
+    await create({ ...PLAN, startsAt: later.toISOString() });
+
+    await click('.story-create');
+
+    const weekday = later.toLocaleDateString('es-ES', { weekday: 'long' });
+    const day = label || weekday.charAt(0).toUpperCase() + weekday.slice(1);
+    expect(stories.create).toHaveBeenCalledWith(
+      expect.objectContaining({ when: `${day} · 10:30` }),
+      expect.any(String),
+    );
+  });
+
   it('should say how many are missing', async () => {
     await create({ ...PLAN, freeSpots: 3 });
     await click('.story-create');

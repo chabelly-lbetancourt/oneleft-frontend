@@ -138,7 +138,7 @@
     "demoYou": "That spot could be yours!",
     "howTitle": "As easy as this",
     "step1": "Post what you are missing",
-    "step1Text": "A player, a running buddy or someone for the cinema. For the next 12 hours.",
+    "step1Text": "A player, a running buddy or someone for the cinema. For the next 48 hours.",
     "step2": "People nearby join",
     "step2Text": "Your plan shows up right away to people nearby who fit it.",
     "step3": "Meet up, done",
@@ -293,6 +293,7 @@
     "missingMany": "{{count}} more needed!",
     "today": "Today · {{time}}",
     "tomorrow": "Tomorrow · {{time}}",
+    "onDay": "{{day}} · {{time}}",
     "scan": "Scan and join",
     "link": {
       "title": "Link for the Instagram sticker",
@@ -699,7 +700,11 @@
     "in60": "In 1 h",
     "in120": "In 2 h",
     "in180": "In 3 h",
-    "custom": "Another time",
+    "custom": "Another day or time",
+    "startDay": "Day",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "dayAfterTomorrow": "Day after tomorrow",
     "startTime": "Start time",
     "horizon": "OneLeft is for plans in the next {{hours}} hours.",
     "where": "Where do you meet?",
@@ -713,7 +718,7 @@
     "anyLevel": "Any",
     "submit": "Publish plan",
     "checkFields": "Check the highlighted fields",
-    "chooseTime": "Choose a time within the next {{hours}} hours",
+    "chooseTime": "Choose a day and a time within the next {{hours}} hours",
     "minimumToggle": "Cancel if a minimum is not reached",
     "minimumHint": "If not enough people have joined by the deadline, the plan is cancelled and everyone is told.",
     "minimumParticipants": "Minimum of participants",
@@ -735,7 +740,7 @@
       "privacy": "The sentence is sent to an AI service (Anthropic) to understand it. It is not stored.",
       "done": "Done: review the form and publish when you are happy with it.",
       "missing": "Review the form. Still to complete: {{fields}}.",
-      "timeWindow": "That time does not fit: OneLeft is for plans in the next {{hours}} hours. Choose the time in the form.",
+      "timeWindow": "That time does not fit: OneLeft is for plans in the next {{hours}} hours. Choose the day and the time in the form.",
       "placeNotFound": "We could not find “{{place}}” near you. Search for it in the form or use “I'm here”.",
       "noLocation": "We need your approximate zone to look for the place. Turn it on or add it in your profile.",
       "fields": {
@@ -816,7 +821,7 @@
       "accessibility": "One of the accessibility features of the place is not valid.",
       "notFound": "This plan does not exist or is no longer available.",
       "startsTooSoon": "The plan must start in at least 5 minutes",
-      "startsTooLate": "The plan must start within the next 12 hours",
+      "startsTooLate": "The plan must start within the next 48 hours",
       "title": "The title must be between 3 and 80 characters",
       "description": "The description allows up to 280 characters",
       "spots": "Free spots must be between 1 and 20",
@@ -863,7 +868,7 @@
     },
     "search": {
       "radius": "The radius must be between 500 m and 25 km",
-      "startsWithin": "Only plans starting in the next 1 to 12 hours can be searched"
+      "startsWithin": "Only plans starting in the next 1 to 48 hours can be searched"
     },
     "zone": {
       "name": "The area needs a name of up to 60 characters"
@@ -1020,6 +1025,7 @@
     "within1": "1 h",
     "within3": "3 h",
     "within12": "12 h",
+    "within48": "48 h",
     "activities": "Activities",
     "allActivities": "All activities",
     "list": "List",

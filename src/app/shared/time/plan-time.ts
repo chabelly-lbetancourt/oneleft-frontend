@@ -2,23 +2,26 @@ import type { Plan } from '@shared/model/published-plan';
 
 /** Start time rules of a plan, the same as in the plans service. */
 export const MIN_LEAD_MINUTES = 5;
-export const MAX_HORIZON_HOURS = 12;
+export const MAX_HORIZON_HOURS = 48;
+/** Days a start can fall on, counted from today: the horizon reaches the day after tomorrow. */
+export const START_DAYS = [0, 1, 2];
 
 const MINUTE = 60_000;
 
-/**
- * Turns a time of day ("18:30") into its next occurrence from `now`:
- * if it has already passed today, it is tomorrow's (a plan at 00:30 published at 23:00).
- */
-export const nextOccurrence = (time: string, now: Date): Date => {
+const startOfDay = (date: Date): number => new Date(date).setHours(0, 0, 0, 0);
+
+/** A time of day ("18:30") on the day `days` days after `now` (0 is today), in local time. */
+export const atDayAndTime = (days: number, time: string, now: Date): Date => {
   const [hours, minutes] = time.split(':').map(Number);
-  const candidate = new Date(now);
-  candidate.setHours(hours, minutes, 0, 0);
-  if (candidate.getTime() <= now.getTime()) {
-    candidate.setDate(candidate.getDate() + 1);
-  }
-  return candidate;
+  const date = new Date(now);
+  date.setDate(date.getDate() + days);
+  date.setHours(hours, minutes, 0, 0);
+  return date;
 };
+
+/** Days from the day of `now` to the day of `date` (0 is today). Rounded: a day with a time change is not 24 h. */
+export const daysAhead = (date: Date, now: Date): number =>
+  Math.round((startOfDay(date) - startOfDay(now)) / (24 * 60 * MINUTE));
 
 export const startsInRange = (startsAt: Date, now: Date): boolean => {
   const diff = startsAt.getTime() - now.getTime();

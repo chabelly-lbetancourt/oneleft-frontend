@@ -12,7 +12,7 @@ export interface NearbyQuery {
   activities: string[];
   /** Categories of activities (HU-068): all their activities are searched, added to {@code activities} */
   categories?: string[];
-  /** Plans starting within the next hours (1 to 12) */
+  /** Plans starting within the next hours (1 to 48) */
   withinHours: number;
   /** Only the plans whose place has all of these, as their organizers declared it (HU-046); empty means any place */
   accessibility?: AccessibilityFeature[];

@@ -39,8 +39,13 @@ import { Reputation } from '@shared/model/reputation';
 import { NearbyMap } from './nearby-map';
 
 export const RADIUS_OPTIONS = [1000, 3000, 5000, 10000];
-export const WINDOW_OPTIONS = [1, 3, 12];
+/** Up to 48 h, the horizon of a plan: tomorrow's plans can be found too */
+export const WINDOW_OPTIONS = [1, 3, 12, 48];
 export const DEFAULT_RADIUS = 5000;
+/**
+ * 12 h, not 48: the services before oneleft-backend#169 only search up to 12 h and answer 400 to more.
+ * TODO(oneleft-backend#169): 48 h, like the service, once it is in every environment
+ */
 export const DEFAULT_WINDOW = 12;
 
 type View = 'list' | 'map';
