@@ -70,6 +70,22 @@
         [placeholder]="'nearby.allActivities' | transloco"
         [ariaLabel]="'nearby.activities' | transloco"
       />
+      <div class="filters__group">
+        <span class="field-label" id="nearby-accessibility-label">{{
+          'accessibility.title' | transloco
+        }}</span>
+        <p-selectbutton
+          class="accessibility-filter"
+          [options]="accessibilityOptions()"
+          [ngModel]="accessibility()"
+          (ngModelChange)="accessibility.set($event ?? [])"
+          optionLabel="label"
+          optionValue="value"
+          [multiple]="true"
+          size="small"
+          ariaLabelledBy="nearby-accessibility-label"
+        />
+      </div>
       @if (canSort()) {
         <div class="filters__group">
           <span class="field-label" id="nearby-sort-label">{{

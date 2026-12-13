@@ -455,4 +455,129 @@ describe('NearbyPlans', () => {
       expect(labels).toEqual(['Distance', 'Compatibility']);
     });
   });
+
+  describe('accessibility (HU-046)', () => {
+    const accessible = (id: string, accessibility: string[]): NearbyPlan => {
+      const plan = nearby(id, 'BOARD_GAMES', 200);
+      return {
+        ...plan,
+        plan: { ...plan.plan, meetingPoint: { ...plan.plan.meetingPoint, accessibility } },
+      };
+    };
+    const answerOrganizers = async () => {
+      http
+        .match(
+          (request) =>
+            request.url.endsWith('/api/v1/reputation/scores') ||
+            request.url.endsWith('/api/v1/users/photos'),
+        )
+        .forEach((request) => request.flush([]));
+      await render();
+    };
+
+    it('should offer the features of the place as a group named by its visible label', async () => {
+      await create();
+      const request = nearbyRequest();
+      // Not asked for: the search of always
+      expect(request.request.params.has('accessibility')).toBe(false);
+      request.flush([]);
+      await render();
+
+      const group = element().querySelector('.accessibility-filter');
+      expect(element().querySelector('#nearby-accessibility-label')?.textContent?.trim()).toBe(
+        'Accesibilidad del lugar',
+      );
+      expect(group?.getAttribute('role')).toBe('group');
+      expect(group?.getAttribute('aria-labelledby')).toBe('nearby-accessibility-label');
+      expect(
+        [...element().querySelectorAll('.accessibility-filter p-togglebutton')].map((button) =>
+          button.textContent?.trim(),
+        ),
+      ).toEqual([
+        'Accesible en silla de ruedas',
+        'Acceso sin escalones',
+        'Aseo adaptado',
+        'Aparcamiento adaptado',
+      ]);
+    });
+
+    it('should ask only for the accessible places, also in real time, and keep it with other filters', async () => {
+      await create();
+      nearbyRequest().flush([nearby('a', 'PADEL', 100)]);
+      await render();
+      await answerOrganizers();
+
+      set('accessibility', ['WHEELCHAIR_ACCESSIBLE', 'ACCESSIBLE_TOILET']);
+      await render();
+      const filtered = nearbyRequest();
+      expect(filtered.request.params.getAll('accessibility')).toEqual([
+        'WHEELCHAIR_ACCESSIBLE',
+        'ACCESSIBLE_TOILET',
+      ]);
+      filtered.flush([accessible('b', ['WHEELCHAIR_ACCESSIBLE', 'ACCESSIBLE_TOILET'])]);
+      await render();
+      // The real-time search follows the filter
+      expect((stream.watch.mock.lastCall?.[0] as NearbyQuery).accessibility).toEqual([
+        'WHEELCHAIR_ACCESSIBLE',
+        'ACCESSIBLE_TOILET',
+      ]);
+      await answerOrganizers();
+
+      // Like the other filters, it lasts while the page does
+      set('radius', 1000);
+      await render();
+      const wider = nearbyRequest();
+      expect(wider.request.params.get('radius')).toBe('1000');
+      expect(wider.request.params.getAll('accessibility')).toEqual([
+        'WHEELCHAIR_ACCESSIBLE',
+        'ACCESSIBLE_TOILET',
+      ]);
+      wider.flush([]);
+      await render();
+
+      set('accessibility', []);
+      await render();
+      const any = nearbyRequest();
+      expect(any.request.params.has('accessibility')).toBe(false);
+      any.flush([]);
+    });
+
+    it('should say in each card what the organizer declared, and nothing when nothing is', async () => {
+      await create();
+      nearbyRequest().flush([
+        accessible('a', ['ACCESSIBLE_PARKING', 'WHEELCHAIR_ACCESSIBLE']),
+        accessible('b', []),
+        // A service that does not send it yet
+        nearby('c', 'PADEL', 900),
+      ]);
+      await render();
+
+      const cards = element().querySelectorAll('.nearby-card');
+      expect(cards[0].querySelector('.plan-ticket__accessibility')?.textContent).toContain(
+        'Accesible en silla de ruedas',
+      );
+      expect(cards[0].textContent).toContain('Aparcamiento adaptado');
+      for (const card of [cards[1], cards[2]]) {
+        expect(card.querySelector('.plan-accessibility__feature')).toBeNull();
+        // Nothing declared is never shown as "not accessible": no word about accessibility at all
+        expect(card.textContent).not.toMatch(/accesib|adaptad|escalones/i);
+      }
+    });
+
+    it('should name the features in the active language', async () => {
+      await create();
+      nearbyRequest().flush([]);
+      TestBed.inject(TranslocoService).setActiveLang('en');
+      await render();
+      const labels = (component['accessibilityOptions'] as () => { label: string }[])().map(
+        (option) => option.label,
+      );
+      expect(labels).toEqual([
+        'Wheelchair accessible',
+        'Step-free access',
+        'Accessible toilet',
+        'Accessible parking',
+      ]);
+    });
+  });
 });

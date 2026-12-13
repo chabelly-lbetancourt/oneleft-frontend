@@ -24,6 +24,11 @@ import { Language } from '@core/i18n/language';
 import { NativePlatform } from '@core/platform';
 import { NearbyStream } from '@core/realtime/nearby-stream';
 import { formatDistance } from '@shared/geo/distance';
+import {
+  ACCESSIBILITY_FEATURES,
+  AccessibilityFeature,
+  accessibilityKey,
+} from '@shared/model/accessibility';
 import { activityKey, CATEGORIES, categoryKey, groupActivities } from '@shared/model/activities';
 import { DEFAULT_SORT, NEARBY_SORTS, NearbySort } from '@shared/model/compatibility';
 import { BottomBar } from '@layout/bottom-bar/bottom-bar';
@@ -42,7 +47,8 @@ type View = 'list' | 'map';
 
 /**
  * HU-004 · Nearby plans: open plans with free spots around the user, as a list or on a map, filtered by distance,
- * start time and activity. New matching plans arrive in real time and the list reloads itself.
+ * start time, activity and the accessibility of the place (HU-046). New matching plans arrive in real time and the
+ * list reloads itself.
  */
 @Component({
   selector: 'app-nearby-plans',
@@ -92,6 +98,8 @@ export class NearbyPlans {
   protected readonly activities = signal<string[]>([]);
   /** Categories of activities to search (HU-068) */
   protected readonly categories = signal<string[]>([]);
+  /** Only the places with all of these, as their organizers declared it (HU-046); none means any place */
+  protected readonly accessibility = signal<AccessibilityFeature[]>([]);
   protected readonly view = signal<View>('list');
   /** From the nearest or from the most compatible with me (HU-031); like the other filters, it lasts while the page does */
   protected readonly sort = signal<NearbySort>(DEFAULT_SORT);
@@ -112,6 +120,12 @@ export class NearbyPlans {
   protected readonly categoryOptions = computed(() =>
     CATEGORIES.map((value) => ({ label: this.translate(categoryKey(value)), value })),
   );
+  protected readonly accessibilityOptions = computed(() =>
+    ACCESSIBILITY_FEATURES.map((value) => ({
+      label: this.translate(accessibilityKey(value)),
+      value,
+    })),
+  );
   protected readonly viewOptions = computed(() => [
     { label: this.translate('nearby.list'), value: 'list' as View, icon: 'pi pi-list' },
     { label: this.translate('nearby.map'), value: 'map' as View, icon: 'pi pi-map' },
@@ -130,6 +144,7 @@ export class NearbyPlans {
           activities: this.activities(),
           categories: this.categories(),
           withinHours: this.withinHours(),
+          accessibility: this.accessibility(),
         }
       : undefined;
   });

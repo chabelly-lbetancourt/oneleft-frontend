@@ -6,6 +6,11 @@ export interface MeetingPoint {
   name: string;
   latitude: number;
   longitude: number;
+  /**
+   * What makes the place accessible, as the organizer declares it (HU-046). The service always sends a list; an older
+   * one does not send it, and then nothing is declared (never «not accessible»). Read it with accessibilityOf
+   */
+  accessibility?: string[];
 }
 
 export interface PublishPlan {

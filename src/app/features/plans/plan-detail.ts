@@ -25,6 +25,7 @@ import { Language } from '@core/i18n/language';
 import { NativePlatform } from '@core/platform';
 import { UserEvents } from '@core/realtime/user-events';
 import { osmMapUrl } from '@shared/geo/directions';
+import { accessibilityOf } from '@shared/model/accessibility';
 import { activityKey, activityOf } from '@shared/model/activities';
 import { audienceParts, fits, isEveryone } from '@shared/model/audience';
 import { ageOf, Demographics } from '@shared/model/demographics';
@@ -37,6 +38,7 @@ import { IconTile } from '@components/icon-tile/icon-tile';
 import { PersonAvatar } from '@components/person-avatar/person-avatar';
 import { PlanCancel } from '@components/plan-cancel/plan-cancel';
 import { PlanCheckIn } from '@components/plan-check-in/plan-check-in';
+import { PlanAccessibility } from '@components/plan-accessibility/plan-accessibility';
 import { PlanCompatibility } from '@components/plan-compatibility/plan-compatibility';
 import { PlanRoute } from '@components/plan-route/plan-route';
 import { ReportForm } from '@components/report-form/report-form';
@@ -86,6 +88,7 @@ const ENDED: Plan['status'][] = ['IN_PROGRESS', 'FINISHED', 'CANCELLED'];
     PersonAvatar,
     PlanCancel,
     PlanCheckIn,
+    PlanAccessibility,
     PlanCompatibility,
     PlanMemories,
     PlanRoute,
@@ -314,6 +317,10 @@ export class PlanDetail {
     const point = this.plan()?.meetingPoint;
     return point ? osmMapUrl(point) : '';
   });
+  /** The organizer declared something about the accessibility of the place (HU-046): only then is there a row */
+  protected readonly accessible = computed(
+    () => accessibilityOf(this.plan()?.meetingPoint).length > 0,
+  );
   /** Same rules as the service: the button only appears when joining can work. */
   protected readonly relation = computed<Relation | null>(() => {
     const plan = this.plan();

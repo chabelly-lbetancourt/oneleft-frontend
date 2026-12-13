@@ -14,6 +14,7 @@ import * as L from 'leaflet';
 import { Coordinates } from '@core/geo/approximate-location';
 import { Language } from '@core/i18n/language';
 import { formatDistance } from '@shared/geo/distance';
+import { accessibilityKey, accessibilityOf } from '@shared/model/accessibility';
 import { NearbyPlan } from '@shared/model/nearby';
 
 /** Brand orange (Tailwind orange-600), the primary colour of the PrimeNG preset. */
@@ -21,7 +22,8 @@ const BRAND = '#ea580c';
 
 /**
  * Map of nearby plans with Leaflet and OpenStreetMap tiles: the search area around the user and one marker per plan.
- * Popups are built with DOM nodes, so plan titles (user content) are never interpreted as HTML.
+ * Popups are built with DOM nodes, so plan titles (user content) are never interpreted as HTML. They say what the
+ * organizer declared about the accessibility of the place (HU-046).
  */
 @Component({
   selector: 'app-nearby-map',
@@ -110,7 +112,22 @@ export class NearbyMap {
       event.preventDefault();
       void this.router.navigate(['/plans', nearby.plan.id]);
     });
-    box.append(title, detail, link);
+    const accessibility = this.accessibility(nearby);
+    box.append(title, detail, ...(accessibility ? [accessibility] : []), link);
     return box;
+  }
+
+  /** What the organizer declared about the accessibility of the place (HU-046), in words; nothing if nothing */
+  private accessibility(nearby: NearbyPlan): HTMLElement | null {
+    const features = accessibilityOf(nearby.plan.meetingPoint);
+    if (!features.length) {
+      return null;
+    }
+    const line = document.createElement('div');
+    line.className = 'nearby-popup__accessibility';
+    line.textContent = features
+      .map((feature) => this.transloco.translate(accessibilityKey(feature)))
+      .join(' · ');
+    return line;
   }
 }

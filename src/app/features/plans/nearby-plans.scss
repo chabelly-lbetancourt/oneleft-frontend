@@ -33,7 +33,8 @@
   @include stack(space(1));
 }
 
-.category-filter {
+.category-filter,
+.accessibility-filter {
   flex-wrap: wrap;
 }
 
