@@ -4,6 +4,7 @@ import { Language } from '@core/i18n/language';
 import { formatDistance } from '@shared/geo/distance';
 import { activityKey, activityOf } from '@shared/model/activities';
 import { audienceParts } from '@shared/model/audience';
+import { costOf, formatCost, materialOf, missingCount } from '@shared/model/plan-needs';
 import { Plan } from '@shared/model/published-plan';
 import { ReputationLevel } from '@shared/model/reputation';
 import { clockTime, relativeStart, spotsKey } from '@shared/time/plan-time';
@@ -64,5 +65,24 @@ export class PlanTicket {
   protected readonly distance = computed(() =>
     formatDistance(this.distanceMeters() ?? 0, this.language.locale()),
   );
+  /**
+   * The cost per person and how many things nobody brings yet (HU-041); null with neither, as with an older service.
+   * Free is said in words.
+   */
+  protected readonly needs = computed(() => {
+    const plan = this.plan();
+    const cost = costOf(plan.costPerPerson);
+    const missing = missingCount(materialOf(plan));
+    const amount = formatCost(cost, this.language.locale());
+    if (!amount && !missing) {
+      return null;
+    }
+    return {
+      cost: amount,
+      free: cost?.amountCents === 0,
+      missing,
+      missingKey: missing === 1 ? 'needs.ticketMissingOne' : 'needs.ticketMissingOther',
+    };
+  });
   protected readonly spotsKey = spotsKey;
 }

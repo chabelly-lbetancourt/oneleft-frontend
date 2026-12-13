@@ -236,6 +236,50 @@
     "requestReject": "Rechazar",
     "requestAgeBand": "{{ band }} años"
   },
+  "needs": {
+    "title": "Qué hace falta",
+    "costLabel": "Coste estimado por persona",
+    "free": "Gratis",
+    "costHint": "Es solo orientativo: en OneLeft no se paga ni se cobra nada.",
+    "costField": "Coste por persona en euros",
+    "costPlaceholder": "Por ejemplo, 6,50",
+    "costSave": "Guardar coste",
+    "costClear": "Quitar coste",
+    "costFormat": "Escribe un importe en euros, como 6 o 6,50.",
+    "costRange": "El coste por persona va de 0 (gratis) a 1000 €.",
+    "material": "Material",
+    "noMaterial": "Aún no hay nada en la lista.",
+    "missing": "Falta",
+    "missingWith": "Falta alguien con {{name}}",
+    "covered": "Cubierto",
+    "broughtBy": "Lo lleva {{name}}",
+    "broughtByYou": "Lo llevas tú",
+    "bring": "Lo llevo yo",
+    "bringLabel": "Lo llevo yo: {{name}}",
+    "release": "Ya no lo llevo",
+    "releaseLabel": "Ya no llevo {{name}}",
+    "remove": "Quitar",
+    "removeLabel": "Quitar {{name}} de la lista",
+    "addField": "Añadir algo que haga falta",
+    "addPlaceholder": "Por ejemplo, una pala de pádel",
+    "add": "Añadir",
+    "nameError": "Escribe entre 1 y 60 caracteres.",
+    "limit": "La lista ya tiene {{max}} cosas, el máximo.",
+    "costSaved": "Coste guardado: {{cost}} por persona.",
+    "costCleared": "Has quitado el coste por persona.",
+    "added": "Añadido a la lista: {{name}}.",
+    "removed": "Quitado de la lista: {{name}}.",
+    "brought": "Llevas {{name}}.",
+    "released": "Ya no llevas {{name}}: vuelve a faltar.",
+    "ticketCost": "{{cost}}/persona",
+    "ticketMissingOne": "Falta 1 cosa",
+    "ticketMissingOther": "Faltan {{count}} cosas",
+    "publishTitle": "Coste y material",
+    "publishHint": "Opcional. Podrás cambiarlo desde el plan hasta que empiece.",
+    "publishMaterial": "Material que hace falta",
+    "publishMaterialHint": "Una cosa por línea, hasta 20 (de 60 caracteres como mucho).",
+    "publishMaterialError": "Hasta 20 cosas, una por línea y de 60 caracteres como mucho."
+  },
   "story": {
     "title": "Tarjeta para Stories",
     "hint": "Una imagen del plan con un código QR, para compartirla en Instagram, WhatsApp o TikTok. Se crea en tu móvil.",
@@ -796,7 +840,17 @@
       "notOrganizer": "Solo el organizador puede hacer esto.",
       "audienceMismatch": "Este plan no encaja con tu perfil (género o edad).",
       "audienceAge": "La edad mínima no puede ser mayor que la máxima y debe ser de 18 o más",
-      "tooManyActive": "Ya tienes {{max}} planes publicados sin empezar, el máximo de tu nivel. Espera a que empiece alguno o cancela uno para publicar otro."
+      "tooManyActive": "Ya tienes {{max}} planes publicados sin empezar, el máximo de tu nivel. Espera a que empiece alguno o cancela uno para publicar otro.",
+      "cost": {
+        "amount": "El coste por persona va de 0 (gratis) a 1000 €, en céntimos enteros.",
+        "currency": "Por ahora el coste solo puede ir en euros."
+      },
+      "material": {
+        "name": "El nombre de cada cosa debe tener entre 1 y 60 caracteres.",
+        "limit": "Un plan puede pedir como mucho 20 cosas.",
+        "notFound": "Eso ya no está en la lista.",
+        "taken": "Otra persona ya ha dicho que lo lleva."
+      }
     },
     "meetingPoint": {
       "name": "El lugar necesita un nombre de hasta 100 caracteres"
@@ -952,7 +1006,8 @@
       "planOver": "El plan ya ha terminado o se ha cancelado: no se pueden crear enlaces.",
       "limit": "Ya tienes 5 enlaces en vigor para este plan. Revoca uno para crear otro.",
       "notFound": "Este enlace ya no está disponible"
-    }
+    },
+    "needsFailed": "No se ha podido guardar. Inténtalo de nuevo."
   },
   "nearby": {
     "title": "Planes cerca",

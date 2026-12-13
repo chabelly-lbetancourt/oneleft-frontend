@@ -1,0 +1,189 @@
+@if (visible()) {
+  <section class="plan-needs" aria-labelledby="plan-needs-title">
+    <h3 class="section-title" id="plan-needs-title">{{ 'needs.title' | transloco }}</h3>
+
+    @if (costText(); as text) {
+      <p class="plan-needs__cost">
+        <i class="pi pi-wallet" aria-hidden="true"></i>
+        <span>{{ 'needs.costLabel' | transloco }}:</span>
+        <strong class="plan-needs__amount">{{
+          cost()?.amountCents === 0 ? ('needs.free' | transloco) : text
+        }}</strong>
+      </p>
+      <p class="hint">{{ 'needs.costHint' | transloco }}</p>
+    }
+
+    @if (canWrite()) {
+      <form class="plan-needs__form cost-form" [formGroup]="costForm" (ngSubmit)="saveCost()">
+        <label class="field-label" for="plan-needs-cost">{{ 'needs.costField' | transloco }}</label>
+        <div class="plan-needs__inline">
+          <input
+            pInputText
+            id="plan-needs-cost"
+            class="plan-needs__input"
+            formControlName="euros"
+            inputmode="decimal"
+            autocomplete="off"
+            [placeholder]="'needs.costPlaceholder' | transloco"
+            [attr.aria-invalid]="costForm.invalid && costForm.touched"
+            [attr.aria-describedby]="
+              costForm.touched && costForm.invalid ? 'plan-needs-cost-error' : null
+            "
+          />
+          <p-button
+            type="submit"
+            class="cost-save"
+            [label]="'needs.costSave' | transloco"
+            size="small"
+            [disabled]="busy()"
+          />
+          @if (cost()) {
+            <p-button
+              class="cost-clear"
+              [label]="'needs.costClear' | transloco"
+              size="small"
+              [text]="true"
+              severity="secondary"
+              [disabled]="busy()"
+              (onClick)="clearCost()"
+            />
+          }
+        </div>
+        @if (costForm.touched && costForm.invalid) {
+          <small class="field-error" id="plan-needs-cost-error">{{
+            (costForm.controls.euros.hasError('costRange') ? 'needs.costRange' : 'needs.costFormat')
+              | transloco
+          }}</small>
+        }
+      </form>
+    }
+
+    @if (material().length || canWrite()) {
+      <h4 class="plan-needs__subtitle">{{ 'needs.material' | transloco }}</h4>
+      @if (material().length) {
+        <ul class="plan-needs__list">
+          @for (item of material(); track item.id) {
+            <li class="material-item" [class.material-item--missing]="!item.covered">
+              <span class="material-item__name">{{ item.name }}</span>
+              <span class="material-item__state">
+                @if (!item.covered) {
+                  <span class="pill pill--sm pill--brand material-missing" aria-hidden="true">{{
+                    'needs.missing' | transloco
+                  }}</span>
+                  <span class="sr-only">{{
+                    'needs.missingWith' | transloco: { name: item.name }
+                  }}</span>
+                } @else if (isMine(item)) {
+                  <i class="pi pi-check" aria-hidden="true"></i>
+                  {{ 'needs.broughtByYou' | transloco }}
+                } @else if (item.broughtByName) {
+                  <i class="pi pi-check" aria-hidden="true"></i>
+                  {{ 'needs.broughtBy' | transloco: { name: item.broughtByName } }}
+                } @else {
+                  <i class="pi pi-check" aria-hidden="true"></i>
+                  {{ 'needs.covered' | transloco }}
+                }
+              </span>
+              @if (canBring() || canWrite()) {
+                <span class="material-item__actions">
+                  @if (canBring() && !item.covered) {
+                    <p-button
+                      class="material-bring"
+                      [label]="'needs.bring' | transloco"
+                      [ariaLabel]="'needs.bringLabel' | transloco: { name: item.name }"
+                      size="small"
+                      [outlined]="true"
+                      [disabled]="busy()"
+                      (onClick)="bring(item)"
+                    />
+                  } @else if (canBring() && isMine(item)) {
+                    <p-button
+                      class="material-release"
+                      [label]="'needs.release' | transloco"
+                      [ariaLabel]="'needs.releaseLabel' | transloco: { name: item.name }"
+                      size="small"
+                      [text]="true"
+                      severity="secondary"
+                      [disabled]="busy()"
+                      (onClick)="release(item)"
+                    />
+                  }
+                  @if (canWrite()) {
+                    <p-button
+                      class="material-remove"
+                      icon="pi pi-trash"
+                      [ariaLabel]="'needs.removeLabel' | transloco: { name: item.name }"
+                      size="small"
+                      [text]="true"
+                      severity="danger"
+                      [disabled]="busy()"
+                      (onClick)="remove(item)"
+                    />
+                  }
+                </span>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="hint plan-needs__empty">{{ 'needs.noMaterial' | transloco }}</p>
+      }
+    }
+
+    @if (canWrite()) {
+      @if (full()) {
+        <p class="hint material-limit">{{ 'needs.limit' | transloco: { max: maxMaterial } }}</p>
+      } @else {
+        <form
+          class="plan-needs__form material-form"
+          [formGroup]="materialForm"
+          (ngSubmit)="addMaterial()"
+        >
+          <label class="field-label" for="plan-needs-material">{{
+            'needs.addField' | transloco
+          }}</label>
+          <div class="plan-needs__inline">
+            <input
+              pInputText
+              id="plan-needs-material"
+              class="plan-needs__input"
+              formControlName="name"
+              autocomplete="off"
+              [maxlength]="maxName"
+              [placeholder]="'needs.addPlaceholder' | transloco"
+              [attr.aria-invalid]="materialForm.invalid && materialForm.touched"
+              [attr.aria-describedby]="
+                materialForm.touched && materialForm.invalid ? 'plan-needs-material-error' : null
+              "
+            />
+            <p-button
+              type="submit"
+              class="material-add"
+              icon="pi pi-plus"
+              [label]="'needs.add' | transloco"
+              size="small"
+              [disabled]="busy()"
+            />
+          </div>
+          @if (materialForm.touched && materialForm.invalid) {
+            <small class="field-error" id="plan-needs-material-error">{{
+              'needs.nameError' | transloco
+            }}</small>
+          }
+        </form>
+      }
+    }
+
+    <!-- Always in the page, so that what is written in it is announced -->
+    <p class="plan-needs__status" role="status" aria-live="polite">
+      @if (done(); as said) {
+        {{ said.key | transloco: said.params }}
+      }
+    </p>
+    @if (error(); as message) {
+      <p-message severity="error" class="needs-error">{{
+        message.key | transloco: message.params
+      }}</p-message>
+    }
+  </section>
+}

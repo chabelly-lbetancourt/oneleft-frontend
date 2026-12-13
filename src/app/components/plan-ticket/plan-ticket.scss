@@ -86,3 +86,14 @@
 .audience-part {
   white-space: nowrap;
 }
+
+// The cost per person and what is still missing (HU-041)
+.plan-ticket__needs {
+  @include text(sm);
+  color: var(--ol-text-muted);
+}
+
+.ticket-missing {
+  @include weight(semibold);
+  color: var(--ol-brand);
+}

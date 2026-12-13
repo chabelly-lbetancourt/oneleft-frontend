@@ -39,6 +39,7 @@ import { PersonAvatar } from '@components/person-avatar/person-avatar';
 import { PlanCancel } from '@components/plan-cancel/plan-cancel';
 import { PlanCheckIn } from '@components/plan-check-in/plan-check-in';
 import { PlanAccessibility } from '@components/plan-accessibility/plan-accessibility';
+import { PlanNeeds } from '@components/plan-needs/plan-needs';
 import { PlanCompatibility } from '@components/plan-compatibility/plan-compatibility';
 import { PlanRoute } from '@components/plan-route/plan-route';
 import { ReportForm } from '@components/report-form/report-form';
@@ -91,6 +92,7 @@ const ENDED: Plan['status'][] = ['IN_PROGRESS', 'FINISHED', 'CANCELLED'];
     PlanAccessibility,
     PlanCompatibility,
     PlanMemories,
+    PlanNeeds,
     PlanRoute,
     ReportForm,
     ReputationBadge,

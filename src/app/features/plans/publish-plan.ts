@@ -10,7 +10,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
 import { catchError, firstValueFrom, of } from 'rxjs';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -48,6 +54,13 @@ import { MIN_AGE } from '@shared/model/demographics';
 import { groupActivities, OTHER, OTHER_MAX_LENGTH } from '@shared/model/activities';
 import { PLACE_QUERY_MIN_LENGTH, PlaceSuggestion } from '@shared/model/places';
 import { PlanDraft } from '@shared/model/plan-draft';
+import {
+  COST_CURRENCY,
+  costProblem,
+  eurosToCents,
+  MAX_MATERIAL,
+  MAX_MATERIAL_NAME,
+} from '@shared/model/plan-needs';
 import { Level, LEVELS, levelKey } from '@shared/model/profile';
 import {
   MAX_HORIZON_HOURS,
@@ -76,6 +89,27 @@ const DEADLINE_OPTIONS: { key: string; minutes: number }[] = [
 
 /** Decimals of a suggested place (HU-071): about 11 m, a public place needs no rounding for privacy. */
 const PLACE_DECIMALS = 4;
+
+/** The things written in the material field (HU-041): one per line, without the empty ones. */
+const materialLines = (text: string): string[] =>
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+/** An optional cost (HU-041): empty, or euros with up to two decimals from free to 1000 € */
+const optionalCost = (control: AbstractControl<string>): ValidationErrors | null => {
+  const problem = control.value.trim() ? costProblem(control.value) : null;
+  return problem ? { [problem]: true } : null;
+};
+
+/** Up to 20 things of up to 60 characters (HU-041) */
+const materialList = (control: AbstractControl<string>): ValidationErrors | null => {
+  const lines = materialLines(control.value);
+  return lines.length > MAX_MATERIAL || lines.some((line) => line.length > MAX_MATERIAL_NAME)
+    ? { material: true }
+    : null;
+};
 
 /** Message shown under the form: a translation key and its parameters. */
 interface StatusMessage {
@@ -198,6 +232,9 @@ export class PublishPlan implements OnInit {
     hasMinimum: this.fb.control(false),
     minParticipants: this.fb.control<number>(1, [Validators.min(1), Validators.max(20)]),
     minimumLead: this.fb.control<number>(30),
+    // What it costs each person and what it needs (HU-041): optional, and changeable from the plan until it starts
+    cost: ['', optionalCost],
+    material: ['', materialList],
   });
 
   /** Form values as a signal, so that the deadline options follow the chosen start */
@@ -442,6 +479,19 @@ export class PublishPlan implements OnInit {
     }
   }
 
+  /**
+   * The cost in whole cents and the material, only when something was written: a service that does not know them yet
+   * gets the plan of always.
+   */
+  private needs(cost: string, material: string) {
+    const cents = cost.trim() ? eurosToCents(cost) : null;
+    const names = materialLines(material);
+    return {
+      ...(cents === null ? {} : { costPerPerson: { amountCents: cents, currency: COST_CURRENCY } }),
+      ...(names.length ? { material: names.map((name) => ({ name })) } : {}),
+    };
+  }
+
   protected publish(): void {
     const startsAt = this.startsAt();
     if (this.form.invalid || !startsAt) {
@@ -485,6 +535,7 @@ export class PublishPlan implements OnInit {
         },
         minParticipants: deadline ? Math.min(value.minParticipants, value.spots) : null,
         minimumDeadline: deadline?.toISOString() ?? null,
+        ...this.needs(value.cost, value.material),
       })
       .subscribe({
         next: (plan) =>

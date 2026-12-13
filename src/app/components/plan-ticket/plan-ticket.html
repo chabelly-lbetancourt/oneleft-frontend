@@ -50,6 +50,28 @@
       class="plan-ticket__accessibility"
       [accessibility]="current.meetingPoint.accessibility"
     />
+    @if (needs(); as needed) {
+      <p class="plan-ticket__needs">
+        @if (needed.cost) {
+          <span class="ticket-cost">
+            <i class="pi pi-wallet icon-xs" aria-hidden="true"></i>
+            {{
+              needed.free
+                ? ('needs.free' | transloco)
+                : ('needs.ticketCost' | transloco: { cost: needed.cost })
+            }}
+          </span>
+        }
+        @if (needed.cost && needed.missing) {
+          ·
+        }
+        @if (needed.missing) {
+          <span class="ticket-missing">{{
+            needed.missingKey | transloco: { count: needed.missing }
+          }}</span>
+        }
+      </p>
+    }
     <div class="plan-ticket__bottom">
       <p class="plan-ticket__place">
         <i class="pi pi-map-marker icon-xs" aria-hidden="true"></i>

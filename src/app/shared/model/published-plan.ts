@@ -1,5 +1,6 @@
 import { Audience } from './audience';
 import { Compatibility } from './compatibility';
+import { CostPerPerson, MaterialItem, MaterialRequest } from './plan-needs';
 import { Level } from './profile';
 
 export interface MeetingPoint {
@@ -30,6 +31,10 @@ export interface PublishPlan {
   /** Optional minimum of participants and its deadline (HU-039): both or neither */
   minParticipants?: number | null;
   minimumDeadline?: string | null;
+  /** What it is expected to cost each person (HU-041): unsaid if absent */
+  costPerPerson?: CostPerPerson | null;
+  /** What it needs (HU-041): nothing if absent */
+  material?: MaterialRequest[];
 }
 
 /** How someone of the group is getting to the plan (HU-040). */
@@ -206,8 +211,8 @@ export interface PlanCancelledNotice {
 /** From how long before the start cancelling a plan costs its organizer reputation (LATE_CANCELLATION, HU-009) */
 export const LATE_CANCELLATION_MS = 60 * 60_000;
 
-/** A plan from a shared link, without a session (HU-024) */
-export interface PublicPlan extends PublishPlan {
+/** A plan from a shared link, without a session (HU-024); without its cost and material (HU-041) */
+export interface PublicPlan extends Omit<PublishPlan, 'costPerPerson' | 'material'> {
   id: string;
   occupied: number;
   freeSpots: number;
@@ -236,6 +241,10 @@ export interface Plan extends PublishPlan {
   arrivals?: Arrival[];
   /** How well it fits me (HU-031); null if the plan is mine or my profile is not known, absent in an older service */
   compatibility?: Compatibility | null;
+  /** What it is expected to cost each person (HU-041); null while unsaid, absent in an older service */
+  costPerPerson?: CostPerPerson | null;
+  /** What it needs and whether someone brings it (HU-041), in the order it was added; absent in an older service */
+  material?: MaterialItem[];
 }
 
 /** A plan someone took part in, for their social profile (HU-048): what and when, never where. */

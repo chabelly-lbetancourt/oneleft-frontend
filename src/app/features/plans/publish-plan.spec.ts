@@ -85,6 +85,58 @@ describe('PublishPlan', () => {
     });
   });
 
+  it('should send no cost and no material when nothing is written (HU-041)', () => {
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    api.publish.mockReturnValue(of({ id: 'plan-1' }));
+    fillValidPlan();
+    form().patchValue({ cost: '  ', material: ' \n \n' });
+
+    call('publish');
+
+    const sent = api.publish.mock.calls[0][0];
+    expect('costPerPerson' in sent).toBe(false);
+    expect('material' in sent).toBe(false);
+  });
+
+  it('should send the cost in whole cents and one thing per line (HU-041)', () => {
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    api.publish.mockReturnValue(of({ id: 'plan-1' }));
+    fillValidPlan();
+    form().patchValue({ cost: '4,35', material: ' Pala de pádel \n\nBote de pelotas\n' });
+
+    call('publish');
+
+    expect(api.publish.mock.calls[0][0]).toMatchObject({
+      costPerPerson: { amountCents: 435, currency: 'EUR' },
+      material: [{ name: 'Pala de pádel' }, { name: 'Bote de pelotas' }],
+    });
+  });
+
+  it.each([
+    ['1000,5', '', 'El coste por persona va de 0 (gratis) a 1000 €.'],
+    ['6,505', '', 'Escribe un importe en euros, como 6 o 6,50.'],
+    ['', 'x'.repeat(61), 'Hasta 20 cosas, una por línea y de 60 caracteres como mucho.'],
+    [
+      '',
+      Array.from({ length: 21 }, (_, index) => `Cosa ${index}`).join('\n'),
+      'Hasta 20 cosas, una por línea y de 60 caracteres como mucho.',
+    ],
+  ])(
+    'should not publish with the cost «%s» or too much material (HU-041)',
+    async (cost, material, message) => {
+      fillValidPlan();
+      form().patchValue({ cost, material });
+
+      call('publish');
+      await render();
+
+      expect(api.publish).not.toHaveBeenCalled();
+      expect(element().querySelector('.needs-section .field-error')?.textContent?.trim()).toBe(
+        message,
+      );
+    },
+  );
+
   it('should suggest nearby places and fill the meeting point with the chosen one (HU-071)', async () => {
     const campus = {
       name: 'Polideportivo Campus Sur',

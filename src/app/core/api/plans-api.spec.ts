@@ -73,6 +73,36 @@ describe('PlansApi', () => {
     http.verify();
   });
 
+  it('should write the cost and the material of a plan, each on its own (HU-041)', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const api = TestBed.inject(PlansApi);
+    const http = TestBed.inject(HttpTestingController);
+    const base = `${environment.apiUrl}/api/v1/plans`;
+
+    api.estimateCost('abc', 1250).subscribe();
+    const cost = http.expectOne({ method: 'PUT', url: `${base}/abc/cost` });
+    // Whole cents and an explicit currency, never a decimal amount
+    expect(cost.request.body).toEqual({ amountCents: 1250, currency: 'EUR' });
+    cost.flush({});
+    api.clearCost('abc').subscribe();
+    http.expectOne({ method: 'DELETE', url: `${base}/abc/cost` }).flush({});
+    api.addMaterial('abc', 'Pala de pádel').subscribe();
+    const add = http.expectOne({ method: 'POST', url: `${base}/abc/material` });
+    expect(add.request.body).toEqual({ name: 'Pala de pádel' });
+    add.flush({});
+    api.removeMaterial('abc', 'item-1').subscribe();
+    http.expectOne({ method: 'DELETE', url: `${base}/abc/material/item-1` }).flush({});
+    api.bringMaterial('abc', 'item-1').subscribe();
+    const bring = http.expectOne({ method: 'PUT', url: `${base}/abc/material/item-1/bringer` });
+    expect(bring.request.body).toBeNull();
+    bring.flush({});
+    api.releaseMaterial('abc', 'item-1').subscribe();
+    http.expectOne({ method: 'DELETE', url: `${base}/abc/material/item-1/bringer` }).flush({});
+    http.verify();
+  });
+
   it('should suggest places near the device, and none on an error (HU-071)', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
