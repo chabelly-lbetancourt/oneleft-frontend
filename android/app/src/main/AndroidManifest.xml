@@ -44,4 +44,6 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
+    <!-- Notices with the app closed (frontend#55): Android 13+ asks for it when the person turns them on -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>

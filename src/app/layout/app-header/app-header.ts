@@ -100,7 +100,7 @@ export class AppHeader {
         label: t('auth.logout'),
         icon: 'pi pi-sign-out',
         styleClass: 'user-menu__logout',
-        command: () => this.session.logout(),
+        command: () => void this.session.logout(),
       },
     ];
   });

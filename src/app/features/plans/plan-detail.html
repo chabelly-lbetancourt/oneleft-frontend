@@ -27,6 +27,9 @@
         'plan.published' | transloco
       }}</p-message>
     }
+    @if (offerDevicePush('published')) {
+      <app-device-push-prompt />
+    }
 
     @if (notFound()) {
       <div class="plan-error alert alert--blocking">{{ 'plan.notFound' | transloco }}</div>
@@ -385,6 +388,9 @@
           @case ('ended') {
             <p class="ended-hint hint">{{ endedHintKey() | transloco }}</p>
           }
+        }
+        @if (offerDevicePush('joined')) {
+          <app-device-push-prompt />
         }
         @if (canShareStory()) {
           <app-story-share [plan]="current" />

@@ -1,0 +1,36 @@
+@if (push.undecided()) {
+  <section class="device-push-prompt" aria-labelledby="device-push-prompt-title">
+    <i class="pi pi-bell device-push-prompt__icon" aria-hidden="true"></i>
+    <div class="device-push-prompt__body">
+      <h2 class="section-title" id="device-push-prompt-title">
+        {{ 'notifications.devicePush.promptTitle' | transloco }}
+      </h2>
+      <p class="device-push-prompt__why">{{ 'notifications.devicePush.why' | transloco }}</p>
+      <p class="hint">{{ 'notifications.devicePush.promptHint' | transloco }}</p>
+      <div class="device-push-prompt__actions">
+        <p-button
+          class="device-push-prompt__enable"
+          type="button"
+          icon="pi pi-bell"
+          [label]="'notifications.devicePush.promptEnable' | transloco"
+          [loading]="busy()"
+          (onClick)="enable()"
+        />
+        <p-button
+          class="device-push-prompt__later"
+          type="button"
+          severity="secondary"
+          [text]="true"
+          [label]="'notifications.devicePush.later' | transloco"
+          [disabled]="busy()"
+          (onClick)="decline()"
+        />
+      </div>
+    </div>
+  </section>
+}
+@if (failed()) {
+  <p-message severity="error" class="device-push-prompt__error">{{
+    'errors.devicePushFailed' | transloco
+  }}</p-message>
+}

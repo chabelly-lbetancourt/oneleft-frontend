@@ -1,0 +1,22 @@
+@use 'abstracts' as *;
+
+// The notices of the Android app, asked for at the right moment (frontend#55)
+.device-push-prompt {
+  @include card;
+  @include row(space(3), flex-start);
+  padding: space(4);
+}
+
+.device-push-prompt__icon {
+  @include text(lg);
+  color: var(--ol-brand);
+}
+
+.device-push-prompt__body {
+  @include stack(space(2));
+  min-width: 0;
+}
+
+.device-push-prompt__actions {
+  @include cluster(space(2));
+}

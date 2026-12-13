@@ -48,6 +48,8 @@ android/app/build/
 android/build/
 android/.gradle/
 android/local.properties
+# Firebase configuration of the app (frontend#55): each person downloads it from the Firebase console
+android/app/google-services.json
 *.keystore
 *.jks
 .env

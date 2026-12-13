@@ -47,7 +47,7 @@ src/app/                 alias
 │   ├── auth/            OpenID Connect con Keycloak (PKCE) y sesión como signals
 │   ├── geo/             ubicación aproximada: se redondea antes de salir del dispositivo
 │   ├── i18n/            idioma activo, cargador de traducciones, títulos y errores de la API traducidos
-│   ├── photos/ push/    fotos de perfil y avisos Web Push
+│   ├── photos/ push/    fotos de perfil, avisos Web Push y avisos de la app Android (Firebase)
 │   ├── realtime/        streams SSE y WebSocket del chat
 │   └── theme/           tema de PrimeNG con el naranja de marca
 ├── components/          @components/…  un componente reutilizable por carpeta (.ts, .html y .scss)
@@ -153,6 +153,10 @@ La app de Android es la misma compilación de Angular empaquetada con **Capacito
   inglés que pide actualizar «Android System WebView» desde Play Store. Esa página no usa el bundle de Angular ni
   CSS moderno; Capacitor también la muestra si la página principal de la app no llega a cargarse.
 
+- **Avisos con la app cerrada** (frontend#55, ver más abajo): alguien se apunta a tu plan o sale de él, te toca plaza
+  de la lista de espera, un recordatorio o un plan cerca. Llegan por Firebase Cloud Messaging
+  (`@capacitor/push-notifications`) en lugar de Web Push.
+
 Requisitos: Android Studio (o el SDK de Android con `ANDROID_HOME`) y Java 21.
 
 ```bash
@@ -163,6 +167,31 @@ npm run android:open    # abre el proyecto en Android Studio
 
 En el emulador o en un móvil conectado por USB, `adb reverse` hace que `localhost:8080` (API), `localhost:8180`
 (Keycloak) y `localhost:7070` (almacenamiento de las fotos de perfil, HU-020) lleguen al Docker Compose del Mac. La CI genera el APK como artefacto en cada ejecución.
+
+### Avisos con la app cerrada (Firebase Cloud Messaging)
+
+- **Cuándo se pide el permiso:** nunca al abrir la app. Justo después de publicar un plan o de apuntarse a uno (o a su
+  lista de espera), la página del plan explica para qué sirven los avisos y ofrece activarlos; solo entonces Android 13+
+  muestra su diálogo de permiso. Con "Ahora no", o si se rechaza el permiso, la app sigue igual y no vuelve a
+  preguntar; los avisos se activan o desactivan cuando se quiera en los ajustes de avisos ("Avisos en este móvil").
+- **Registro del dispositivo:** con los avisos activados, cada inicio de sesión registra el token de Firebase en el
+  servicio `notifications` (`PUT /api/v1/notifications/push/devices`, con el idioma de la app), igual que cuando
+  Firebase lo renueva o cambia el idioma. Al cerrar sesión, primero se borra (`DELETE …/push/devices?token=`) mientras
+  el token de Keycloak sigue valiendo, y después Firebase lo invalida.
+- **Al tocar un aviso** se abre su plan (`/plans/{planId}`), aunque fuera el aviso el que abrió la app. Con la app
+  abierta, Android no pinta la notificación: el aviso llega por SSE como siempre.
+- **`google-services.json` no se versiona** (`.gitignore`). Para compilar una app que reciba avisos, descárgalo de la
+  consola de Firebase (proyecto de OneLeft → Configuración del proyecto → app Android `es.upm.miw.oneleft` →
+  `google-services.json`) y déjalo en `android/app/` **antes** de `npm run build` (o `npm run android:local`): el build
+  lo detecta y define `ONELEFT_FCM=true` (`scripts/ng-with-license.mjs`). Sin él, Gradle compila igual
+  (`android/app/build.gradle` no aplica el plugin de Google Services) y la app **oculta** la opción de avisos con la
+  app cerrada: no se llama nunca al plugin, porque sin Firebase inicializado `register()` y `unregister()` lanzan una
+  excepción en el hilo nativo que cierra la app. Así compila la CI el APK.
+- **Al cerrar sesión**, Firebase solo invalida el token si se recibió en esa misma ejecución de la app (es la prueba
+  de que Firebase funciona). Si el dispositivo no tiene Google Play services, Firebase no da token y la opción vuelve
+  a mostrarse desactivada.
+- El servidor necesita además la cuenta de servicio de Firebase (`FCM_CREDENTIALS_FILE` en `oneleft-backend`); sin
+  ella acepta los dispositivos pero no envía nada.
 
 El icono y la pantalla de arranque se generan a partir de `assets/`, que a su vez dibuja
 [`scripts/generate-app-assets.mjs`](scripts/generate-app-assets.mjs) con la identidad de OneLeft:

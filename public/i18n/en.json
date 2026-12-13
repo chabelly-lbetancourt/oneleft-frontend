@@ -887,6 +887,7 @@
     "waitlistFailed": "The waiting list could not be updated",
     "notificationsSaveFailed": "Your notices could not be saved",
     "pushFailed": "Notices could not be turned on in this browser",
+    "devicePushFailed": "Notices could not be turned on for this phone",
     "notifications": {
       "zoneRequired": "Choose a zone to get notices",
       "zone": "The zone is not valid",
@@ -1129,6 +1130,22 @@
       "denied": "You blocked OneLeft notifications in this browser. Allow them in its settings.",
       "unavailable": "Browser notifications are off on this server: they will reach you with OneLeft open.",
       "unsupported": "This browser does not support notifications: they will reach you with OneLeft open."
+    },
+    "devicePush": {
+      "title": "Notices on this phone",
+      "why": "We let you know even with OneLeft closed: when someone joins or leaves your plan, when you get a spot from the waiting list and when there are plans near you.",
+      "enable": "Get notices even with OneLeft closed",
+      "disable": "Stop getting them on this phone",
+      "state": {
+        "on": "This phone shows you the notices even with OneLeft closed.",
+        "off": "For now they only reach you with OneLeft open.",
+        "denied": "You blocked OneLeft notifications in Android. Allow them in Settings > Apps > OneLeft > Notifications.",
+        "unsupported": "This device does not support notifications: they will reach you with OneLeft open."
+      },
+      "promptTitle": "Shall we let you know even when OneLeft is closed?",
+      "promptHint": "Android will ask for permission. You can change it at any time in the notice settings.",
+      "promptEnable": "Yes, let me know",
+      "later": "Not now"
     },
     "alertsLink": "Saved alerts",
     "alertsLinkHint": "Specific searches that tell you when a plan like that appears."

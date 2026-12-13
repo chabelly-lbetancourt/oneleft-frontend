@@ -887,6 +887,7 @@
     "waitlistFailed": "No se ha podido actualizar la lista de espera",
     "notificationsSaveFailed": "No se han podido guardar tus avisos",
     "pushFailed": "No se han podido activar los avisos en este navegador",
+    "devicePushFailed": "No se han podido activar los avisos en este móvil",
     "notifications": {
       "zoneRequired": "Elige una zona para recibir avisos",
       "zone": "La zona no es válida",
@@ -1129,6 +1130,22 @@
       "denied": "Has bloqueado las notificaciones de OneLeft en este navegador. Actívalas en sus ajustes.",
       "unavailable": "Este servidor no tiene activadas las notificaciones del navegador: te llegarán con OneLeft abierto.",
       "unsupported": "Este navegador no admite notificaciones: te llegarán con OneLeft abierto."
+    },
+    "devicePush": {
+      "title": "Avisos en este móvil",
+      "why": "Te avisamos aunque OneLeft esté cerrado: cuando alguien se apunta a tu plan o sale de él, cuando te toca plaza de la lista de espera y cuando hay planes cerca para ti.",
+      "enable": "Recibir avisos aunque OneLeft esté cerrado",
+      "disable": "Dejar de recibirlos en este móvil",
+      "state": {
+        "on": "Este móvil te muestra los avisos aunque OneLeft esté cerrado.",
+        "off": "Ahora solo te llegan con OneLeft abierto.",
+        "denied": "Has bloqueado las notificaciones de OneLeft en Android. Actívalas en Ajustes > Aplicaciones > OneLeft > Notificaciones.",
+        "unsupported": "Este dispositivo no admite notificaciones: te llegarán con OneLeft abierto."
+      },
+      "promptTitle": "¿Te avisamos aunque cierres OneLeft?",
+      "promptHint": "Android te pedirá permiso. Puedes cambiarlo cuando quieras en los ajustes de avisos.",
+      "promptEnable": "Sí, avisarme",
+      "later": "Ahora no"
     },
     "alertsLink": "Alertas guardadas",
     "alertsLinkHint": "Búsquedas concretas que te avisan cuando aparece un plan así."

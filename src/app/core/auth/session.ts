@@ -1,9 +1,10 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, effect, inject, Injectable, untracked } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { filter, firstValueFrom } from 'rxjs';
 import { Language } from '@core/i18n/language';
 import { NativePlatform } from '@core/platform';
+import { DevicePush } from '@core/push/device-push';
 
 const RETURN_URL_KEY = 'oneleft.returnUrl';
 
@@ -21,6 +22,7 @@ export class Session {
   private readonly language = inject(Language);
   private readonly router = inject(Router);
   private readonly platform = inject(NativePlatform);
+  private readonly devicePush = inject(DevicePush);
 
   constructor() {
     // Back from Keycloak: once the router has handled the callback, open the page that asked for the login
@@ -28,6 +30,12 @@ export class Session {
       const url = this.isAuthenticated() ? this.takeReturnUrl() : null;
       if (url) {
         void this.router.navigateByUrl(url);
+      }
+    });
+    // Android app: every sign-in registers the device again for the notices with the app closed (frontend#55)
+    effect(() => {
+      if (this.isAuthenticated()) {
+        untracked(() => void this.devicePush.resume());
       }
     });
   }
@@ -106,7 +114,9 @@ export class Session {
     }
   }
 
-  logout(): void {
+  /** The device forgets its notices first, while the access token still works (Android app, frontend#55). */
+  async logout(): Promise<void> {
+    await this.devicePush.forget();
     this.oidc.logoffAndRevokeTokens(undefined, this.urlHandler()).subscribe();
   }
 
