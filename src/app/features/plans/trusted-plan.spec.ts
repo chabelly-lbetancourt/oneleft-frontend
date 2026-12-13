@@ -5,6 +5,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { translocoTesting } from '@testing/transloco-testing';
 import { TrustedLinksApi } from '@core/api/trusted-links-api';
+import { Language } from '@core/i18n/language';
 import { TrustedPlan } from '@shared/model/trusted-link';
 import { TrustedPlanPage } from './trusted-plan';
 
@@ -68,6 +69,18 @@ describe('TrustedPlanPage', () => {
     expect(text('.trusted-shared-by')).toBe('Lucía Martín');
     expect(text('.trusted-valid')).toContain('Este enlace funciona hasta el');
     expect(text('.trusted-read-only')).toContain('solo lectura');
+  });
+
+  it('should say in which time zone the times are, which may not be that of the plan', async () => {
+    await create();
+
+    const zoneOf = (at: string) =>
+      new Intl.DateTimeFormat(TestBed.inject(Language).locale(), { timeZoneName: 'short' })
+        .formatToParts(new Date(at))
+        .find(({ type }) => type === 'timeZoneName')!.value;
+    expect(text('.trusted-starts')).toContain(zoneOf(PLAN.startsAt));
+    expect(text('.trusted-ends')).toContain(zoneOf(PLAN.endsAt));
+    expect(text('.trusted-valid')).toContain(zoneOf(PLAN.expiresAt));
   });
 
   it('should link to the map without telling the other site where the person comes from', async () => {

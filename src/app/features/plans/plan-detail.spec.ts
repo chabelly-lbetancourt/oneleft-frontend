@@ -1241,10 +1241,29 @@ describe('PlanDetail', () => {
       await create(going, undefined, me);
       expect(element().querySelector('app-trusted-contact')).toBeNull();
     }
-    for (const status of ['FINISHED', 'CANCELLED']) {
-      await create({ ...going, status }, undefined, PLAN.organizerId);
-      expect(element().querySelector('app-trusted-contact')).toBeNull();
-    }
+    await create({ ...going, status: 'FINISHED' }, undefined, PLAN.organizerId);
+    expect(element().querySelector('app-trusted-contact')).toBeNull();
+    // Cancelled and without links in force: nothing to revoke, so no section either
+    await create({ ...going, status: 'CANCELLED' }, undefined, PLAN.organizerId);
+    expect(element().querySelector('.trusted-contact')).toBeNull();
+  });
+
+  it('should list the links still in force of a cancelled plan so that they can be revoked (HU-034)', async () => {
+    trustedLinksApi.mine.mockReturnValueOnce(
+      of([
+        {
+          id: 'link-1',
+          planId: 'plan-1',
+          createdAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 3600_000).toISOString(),
+        },
+      ]),
+    );
+    await create({ ...PLAN, participants: [LUCIA], status: 'CANCELLED' }, undefined, LUCIA.userId);
+
+    expect(trustedLinksApi.mine).toHaveBeenCalledWith('plan-1');
+    expect(element().querySelectorAll('.trusted-link')).toHaveLength(1);
+    expect(element().querySelector('.trusted-contact__create')).toBeNull();
   });
 
   it('should keep the plan as it is when the links cannot be read (HU-034)', async () => {

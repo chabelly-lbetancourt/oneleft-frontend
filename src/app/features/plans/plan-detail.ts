@@ -263,12 +263,12 @@ export class PlanDetail {
   );
   /**
    * A link for a trusted contact (HU-034): for the organizer and whoever joined, until the plan finishes (also while it
-   * is in progress, which is when it matters most)
+   * is in progress, which is when it matters most). Once cancelled, the section only lists the links still in force so
+   * that they can be revoked.
    */
-  protected readonly withTrustedContact = computed(() => {
-    const status = this.plan()?.status;
-    return this.inChat() && status !== 'FINISHED' && status !== 'CANCELLED';
-  });
+  protected readonly withTrustedContact = computed(
+    () => this.inChat() && this.plan()?.status !== 'FINISHED',
+  );
   /** Browsers without the native share sheet copy the link instead */
   protected readonly copied = signal(false);
   protected readonly spotsKey = spotsKey;

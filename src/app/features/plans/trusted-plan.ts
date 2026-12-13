@@ -68,6 +68,8 @@ export class TrustedPlanPage {
       month: 'long',
       hour: '2-digit',
       minute: '2-digit',
+      // Whoever opens the link may be in another time zone than the plan: the times say which one they are in
+      timeZoneName: 'short',
     });
     const activity = activityOf(plan.activity);
     return {

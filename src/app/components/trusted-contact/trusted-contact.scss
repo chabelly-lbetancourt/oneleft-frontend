@@ -12,6 +12,14 @@
   @include text(base);
   @include weight(semibold);
   @include row(space(2));
+  @include focus-ring;
+}
+
+// A failed read: what happened and the way to try again, together
+.trusted-contact__failed {
+  @include stack(space(2));
+  @include text(sm);
+  align-items: flex-start;
 }
 
 // What the contact sees and how long the link lasts, as a short list
@@ -87,6 +95,7 @@
 .trusted-contact__list-title {
   @include text(sm);
   @include weight(semibold);
+  @include focus-ring;
 }
 
 .trusted-links {

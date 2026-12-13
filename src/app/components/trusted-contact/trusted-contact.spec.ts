@@ -204,6 +204,21 @@ describe('TrustedContact', () => {
     expect(element().querySelectorAll('.trusted-link')).toHaveLength(1);
     expect(stored).not.toHaveBeenCalled();
     stored.mockRestore();
+    expect(document.activeElement).toBe(element().querySelector('.trusted-contact__create button'));
+  });
+
+  it('should take the focus to the list, not to the disabled button, once the last link allowed is done', async () => {
+    api.mine.mockReturnValue(of(['a', 'b', 'c', 'd'].map(link)));
+    await create();
+    await click('.trusted-contact__create');
+
+    await click('.trusted-done');
+
+    const button = element().querySelector<HTMLButtonElement>('.trusted-contact__create button')!;
+    expect(button.disabled).toBe(true);
+    const title = element().querySelector('.trusted-contact__list-title');
+    expect(title?.getAttribute('tabindex')).toBe('-1');
+    expect(document.activeElement).toBe(title);
   });
 
   it('should not let me create more links than the limit and say why', async () => {
@@ -232,6 +247,36 @@ describe('TrustedContact', () => {
     expect(element().querySelector('.trusted-created')).toBeNull();
     // The list is asked for again: it may be behind
     expect(api.mine).toHaveBeenCalledTimes(2);
+  });
+
+  it('should keep the message of a failed link when the list cannot be read again either', async () => {
+    api.mine.mockReturnValueOnce(of([link('l1')]));
+    api.mine.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 0 })));
+    api.create.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+    await create();
+
+    await click('.trusted-contact__create');
+
+    expect(api.mine).toHaveBeenCalledTimes(2);
+    expect(text('.trusted-contact__outcome--error')).toContain('No se ha podido crear el enlace');
+    expect(element().querySelectorAll('.trusted-link')).toHaveLength(1);
+    expect(element().querySelector('.trusted-contact__failed')).toBeNull();
+  });
+
+  it('should drop the failure of a link of a plan that is no longer on the screen', async () => {
+    const answer = new Subject<CreatedTrustedLink>();
+    api.create.mockReturnValue(answer);
+    await create();
+    await click('.trusted-contact__create');
+
+    fixture.componentRef.setInput('plan', { ...PLAN, id: 'plan-2' });
+    await render();
+    answer.error(new HttpErrorResponse({ status: 409, error: { code: 'trustedLink.limit' } }));
+    await render();
+
+    expect(element().querySelector('.trusted-contact__outcome')).toBeNull();
+    expect(api.mine).toHaveBeenCalledTimes(2);
+    expect(api.mine).toHaveBeenLastCalledWith('plan-2');
   });
 
   it('should ask before revoking, and keep the link when I say no', async () => {
@@ -265,15 +310,29 @@ describe('TrustedContact', () => {
     expect(document.activeElement).toBe(element().querySelector('.trusted-contact__status'));
   });
 
-  it('should take the address off the screen when a link is revoked', async () => {
+  it('should take the address off the screen when its link is revoked', async () => {
     await create();
     await click('.trusted-contact__create');
 
     await click('.trusted-link__revoke');
     await click('.revoke-yes');
 
+    expect(api.revoke).toHaveBeenCalledWith('plan-1', 'new');
     expect(element().textContent).not.toContain(URL_OF_LINK);
     expect(element().querySelectorAll('.trusted-link')).toHaveLength(0);
+  });
+
+  it('should keep the address on the screen when another link is revoked', async () => {
+    api.mine.mockReturnValue(of([link('l1')]));
+    await create();
+    await click('.trusted-contact__create');
+
+    await click('[data-revoke-for="l1"]');
+    await click('.revoke-yes');
+
+    expect(api.revoke).toHaveBeenCalledWith('plan-1', 'l1');
+    expect(text('.trusted-created__url')).toContain(URL_OF_LINK);
+    expect(element().querySelectorAll('.trusted-link')).toHaveLength(1);
   });
 
   it('should say that a link could not be revoked and keep it in the list', async () => {
@@ -288,11 +347,98 @@ describe('TrustedContact', () => {
     expect(element().querySelectorAll('.trusted-link')).toHaveLength(1);
   });
 
-  it('should show nothing when the links cannot be read', async () => {
-    api.mine.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
-    await create();
+  it.each([404, 403])(
+    'should show nothing when the links are not mine to read (%s)',
+    async (status) => {
+      api.mine.mockReturnValue(throwError(() => new HttpErrorResponse({ status })));
+      await create();
 
+      expect(element().querySelector('.trusted-contact')).toBeNull();
+    },
+  );
+
+  it.each([0, 500, 503, 429])(
+    'should say that the links could not be read and let me try again (%s)',
+    async (status) => {
+      api.mine.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status })));
+      api.mine.mockReturnValueOnce(of([link('l1')]));
+      await create();
+
+      expect(text('.trusted-contact__failed')).toContain('No se han podido cargar tus enlaces');
+      expect(element().querySelector('.trusted-contact__create')).toBeNull();
+
+      await click('.trusted-contact__retry');
+
+      expect(api.mine).toHaveBeenCalledTimes(2);
+      expect(element().querySelector('.trusted-contact__failed')).toBeNull();
+      expect(element().querySelectorAll('.trusted-link')).toHaveLength(1);
+      expect(element().querySelector('.trusted-contact__create')).not.toBeNull();
+      expect(document.activeElement).toBe(element().querySelector('.trusted-contact__title'));
+    },
+  );
+
+  it('should list the links still in force of a cancelled plan, to revoke them, and create no more', async () => {
+    api.mine.mockReturnValue(of([link('l1')]));
+    await create({ ...PLAN, status: 'CANCELLED' });
+
+    expect(text('.trusted-contact__cancelled')).toContain('El plan se ha cancelado');
+    expect(element().querySelector('.trusted-contact__facts')).toBeNull();
+    expect(element().querySelector('.trusted-contact__create')).toBeNull();
+    expect(element().querySelectorAll('.trusted-link')).toHaveLength(1);
+
+    await click('.trusted-link__revoke');
+    await click('.revoke-yes');
+
+    expect(api.revoke).toHaveBeenCalledWith('plan-1', 'l1');
+    expect(element().querySelectorAll('.trusted-link')).toHaveLength(0);
+    // The section stays after its last link, so that the revocation is announced and the focus is not lost
+    expect(text('.trusted-contact__status')).toContain('Enlace revocado');
+    expect(document.activeElement).toBe(element().querySelector('.trusted-contact__status'));
+  });
+
+  it('should keep the section and its focus while the links of a cancelled plan are read again', async () => {
+    const again = new Subject<TrustedLink[]>();
+    api.mine.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 503 })));
+    api.mine.mockReturnValueOnce(again);
+    await create({ ...PLAN, status: 'CANCELLED' });
+    expect(text('.trusted-contact__failed')).toContain('No se han podido cargar tus enlaces');
+
+    await click('.trusted-contact__retry');
+
+    expect(text('.trusted-contact')).toContain('Cargando tus enlaces');
+    expect(document.activeElement).toBe(element().querySelector('.trusted-contact__title'));
+
+    again.next([link('l1')]);
+    await render();
+
+    expect(element().querySelectorAll('.trusted-link')).toHaveLength(1);
+    expect(document.activeElement).toBe(element().querySelector('.trusted-contact__title'));
+  });
+
+  it('should show nothing for a cancelled plan without links in force', async () => {
+    const answer = new Subject<TrustedLink[]>();
+    api.mine.mockReturnValue(answer);
+    await create({ ...PLAN, status: 'CANCELLED' });
+    // Not even while loading: most cancelled plans have nothing to revoke
     expect(element().querySelector('.trusted-contact')).toBeNull();
+
+    answer.next([]);
+    await render();
+
+    expect(api.mine).toHaveBeenCalledWith('plan-1');
+    expect(element().querySelector('.trusted-contact')).toBeNull();
+  });
+
+  it('should take the focus to the list once done with a link of a plan cancelled meanwhile', async () => {
+    await create();
+    await click('.trusted-contact__create');
+    fixture.componentRef.setInput('plan', { ...PLAN, status: 'CANCELLED' });
+    await render();
+
+    await click('.trusted-done');
+
+    expect(element().querySelector('.trusted-contact__create')).toBeNull();
+    expect(document.activeElement).toBe(element().querySelector('.trusted-contact__list-title'));
   });
 
   it('should say that the links are loading and show only those of the last plan', async () => {
@@ -334,5 +480,9 @@ describe('TrustedContact', () => {
 
     expect(text('#trusted-contact-title')).toContain('Trusted contact');
     expect(text('.trusted-link')).toContain('Link 1');
+
+    fixture.componentRef.setInput('plan', { ...PLAN, status: 'CANCELLED' });
+    await render();
+    expect(text('.trusted-contact__cancelled')).toContain('The plan was cancelled');
   });
 });
